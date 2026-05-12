@@ -1,19 +1,23 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import DraggableFlatList, {
-  ScaleDecorator,
-  type RenderItemParams,
-} from 'react-native-draggable-flatlist';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Modal,
   Platform,
   Pressable,
   SafeAreaView,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
   useWindowDimensions,
   View,
 } from 'react-native';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import Animated, {
+  runOnJS,
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+} from 'react-native-reanimated';
 import {
   CONSONANT_CARDS,
   NUMBER_CARDS,
@@ -43,9 +47,169 @@ const LETTER_SECTIONS: { label: string; cards: LetterCard[] }[] = [
   { label: 'সংখ্যা', cards: NUMBER_CARDS },
 ];
 
-// numColumns is a valid FlatList prop preserved through DraggableFlatListProps<T>
-// (Modify<FlatListProps<T>, overrides> keeps props not in the overrides object)
 const CARD_COLUMNS = 3;
+const TILE_GAP = 8;
+
+// ─── Draggable tile ────────────────────────────────────────────────────────────
+
+type TileRect = { x: number; y: number; width: number; height: number };
+
+type DraggableTileProps = {
+  item: OrderedCard;
+  index: number;
+  tileSize: number;
+  editingId: string | null;
+  editingText: string;
+  onRemove: (item: OrderedCard) => void;
+  onEditStart: (id: string, word: string) => void;
+  onEditChange: (text: string) => void;
+  onEditCommit: () => void;
+  onRegisterLayout: (index: number, rect: TileRect) => void;
+  onDragStart: (index: number) => void;
+  onDragMove: (index: number, absX: number, absY: number) => void;
+  onDragEnd: (index: number, absX: number, absY: number) => void;
+  isDragging: boolean;
+};
+
+function DraggableTile({
+  item,
+  index,
+  tileSize,
+  editingId,
+  editingText,
+  onRemove,
+  onEditStart,
+  onEditChange,
+  onEditCommit,
+  onRegisterLayout,
+  onDragStart,
+  onDragMove,
+  onDragEnd,
+  isDragging,
+}: DraggableTileProps) {
+  const label =
+    item.type === 'letter'
+      ? item.card.group === 'vowelSign'
+        ? `◌${item.card.letter}`
+        : item.card.letter
+      : item.word;
+
+  const isEditing = item.type === 'word' && editingId === item.id;
+
+  // Animated offset for the ghost during drag
+  const offsetX = useSharedValue(0);
+  const offsetY = useSharedValue(0);
+  const scale = useSharedValue(1);
+
+  const animStyle = useAnimatedStyle(() => ({
+    transform: [
+      { translateX: offsetX.value },
+      { translateY: offsetY.value },
+      { scale: scale.value },
+    ],
+    zIndex: isDragging ? 999 : 1,
+    opacity: isDragging ? 0.85 : 1,
+  }));
+
+  const startX = useSharedValue(0);
+  const startY = useSharedValue(0);
+
+  const pan = Gesture.Pan()
+    .minDistance(4)
+    .onStart(() => {
+      startX.value = offsetX.value;
+      startY.value = offsetY.value;
+      scale.value = withSpring(1.08, { damping: 15 });
+      runOnJS(onDragStart)(index);
+    })
+    .onUpdate((e) => {
+      offsetX.value = startX.value + e.translationX;
+      offsetY.value = startY.value + e.translationY;
+      runOnJS(onDragMove)(index, e.absoluteX, e.absoluteY);
+    })
+    .onEnd((e) => {
+      offsetX.value = withSpring(0, { damping: 20 });
+      offsetY.value = withSpring(0, { damping: 20 });
+      scale.value = withSpring(1, { damping: 15 });
+      runOnJS(onDragEnd)(index, e.absoluteX, e.absoluteY);
+    })
+    .onFinalize(() => {
+      offsetX.value = withSpring(0, { damping: 20 });
+      offsetY.value = withSpring(0, { damping: 20 });
+      scale.value = withSpring(1, { damping: 15 });
+    });
+
+  return (
+    <View
+      onLayout={(e) => {
+        const { x, y, width, height } = e.nativeEvent.layout;
+        onRegisterLayout(index, { x, y, width, height });
+      }}
+      style={{ width: tileSize, height: tileSize }}
+    >
+      <GestureDetector gesture={pan}>
+        <Animated.View
+          style={[
+            creatorStyles.cardTile,
+            { width: tileSize, height: tileSize },
+            isDragging && creatorStyles.cardTileActive,
+            animStyle,
+          ]}
+        >
+          {isEditing ? (
+            <TextInput
+              style={creatorStyles.tileEditInput}
+              value={editingText}
+              onChangeText={onEditChange}
+              onSubmitEditing={onEditCommit}
+              onBlur={onEditCommit}
+              autoFocus
+              maxLength={20}
+              textAlign="center"
+              returnKeyType="done"
+            />
+          ) : (
+            <View style={creatorStyles.tileLabelArea}>
+              <Text
+                style={creatorStyles.cardTileText}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.5}
+              >
+                {label}
+              </Text>
+            </View>
+          )}
+          {!isEditing && item.type === 'word' && (
+            <Pressable
+              onPress={() => onEditStart(item.id, item.word)}
+              style={creatorStyles.tileEditBtn}
+              hitSlop={4}
+            >
+              <Text style={creatorStyles.tileEditBtnText}>✎</Text>
+            </Pressable>
+          )}
+          {!isEditing && (
+            <View style={creatorStyles.tileDragHandle} pointerEvents="none">
+              {[0, 1, 2].map((i) => (
+                <View key={i} style={creatorStyles.tileDragDot} />
+              ))}
+            </View>
+          )}
+          <Pressable
+            onPress={() => onRemove(item)}
+            style={creatorStyles.tileRemoveBtn}
+            hitSlop={6}
+          >
+            <Text style={creatorStyles.tileRemoveBtnText}>✕</Text>
+          </Pressable>
+        </Animated.View>
+      </GestureDetector>
+    </View>
+  );
+}
+
+// ─── Main component ─────────────────────────────────────────────────────────
 
 export function CustomPresetCreator({ visible, onClose, onSave, preset, onPractice }: CustomPresetCreatorProps) {
   const [name, setName] = useState('');
@@ -55,15 +219,26 @@ export function CustomPresetCreator({ visible, onClose, onSave, preset, onPracti
   const [showWordHint, setShowWordHint] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editingText, setEditingText] = useState('');
+  const [draggingIndex, setDraggingIndex] = useState<number | null>(null);
 
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
   const tileSize = useMemo(() => {
     const MODAL_MAX_WIDTH = 540;
-    const CONTENT_PADDING_H = 32; // 16px each side from scrollContent.paddingHorizontal
-    const TILE_GAP = 8;
+    const CONTENT_PADDING_H = 32;
     const contentWidth = Math.min(windowWidth, MODAL_MAX_WIDTH) - CONTENT_PADDING_H;
     return Math.floor((contentWidth - TILE_GAP * (CARD_COLUMNS - 1)) / CARD_COLUMNS);
   }, [windowWidth]);
+
+  // Stores the layout of every tile by index. We use a ref (not state) so
+  // updates don't trigger re-renders and are always fresh during drag callbacks.
+  const tileLayouts = useRef<Map<number, TileRect & { pageX: number; pageY: number }>>(new Map());
+  // We also need the grid container's page offset so we can convert absolute
+  // pointer coords to grid-relative coords for hit-testing.
+  const gridRef = useRef<View>(null);
+  const gridPageOffset = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
+
+  // Scroll offset — needed to adjust absolute coords when the scroll is offset
+  const scrollOffsetY = useRef(0);
 
   useEffect(() => {
     if (!visible || !preset) return;
@@ -85,6 +260,8 @@ export function CustomPresetCreator({ visible, onClose, onSave, preset, onPracti
     setShowWordHint(false);
     setEditingId(null);
     setEditingText('');
+    setDraggingIndex(null);
+    tileLayouts.current.clear();
   }
 
   function handleClose() {
@@ -157,88 +334,95 @@ export function CustomPresetCreator({ visible, onClose, onSave, preset, onPracti
     onPractice?.(buildCards(orderedCards));
   }
 
+  // ── Drag handlers (called from JS thread via runOnJS) ──────────────────────
+
+  const handleDragStart = useCallback((index: number) => {
+    setDraggingIndex(index);
+  }, []);
+
+  const handleDragMove = useCallback((_index: number, _absX: number, _absY: number) => {
+    // Could highlight the target slot here — skipped for now
+  }, []);
+
+  /**
+   * Convert absolute pointer position → target tile index.
+   *
+   * Each tile's layout is registered via onLayout (grid-relative coords).
+   * We know the grid's page offset, so:
+   *   gridX = absX - gridPageOffset.x
+   *   gridY = absY - gridPageOffset.y + scrollOffsetY
+   *
+   * Then we find which tile rect the pointer falls inside (or the closest one).
+   */
+  const getTargetIndex = useCallback(
+    (absX: number, absY: number, count: number): number => {
+      const gx = absX - gridPageOffset.current.x;
+      const gy = absY - gridPageOffset.current.y + scrollOffsetY.current;
+
+      let best = -1;
+      let bestDist = Infinity;
+
+      for (let i = 0; i < count; i++) {
+        const r = tileLayouts.current.get(i);
+        if (!r) continue;
+
+        // Check if point is inside this tile
+        if (gx >= r.x && gx <= r.x + r.width && gy >= r.y && gy <= r.y + r.height) {
+          return i;
+        }
+
+        // Otherwise track closest center
+        const cx = r.x + r.width / 2;
+        const cy = r.y + r.height / 2;
+        const dist = Math.hypot(gx - cx, gy - cy);
+        if (dist < bestDist) {
+          bestDist = dist;
+          best = i;
+        }
+      }
+
+      return best === -1 ? count - 1 : best;
+    },
+    [],
+  );
+
+  const handleDragEnd = useCallback(
+    (fromIndex: number, absX: number, absY: number) => {
+      setDraggingIndex(null);
+      setOrderedCards((prev) => {
+        const toIndex = getTargetIndex(absX, absY, prev.length);
+        if (toIndex < 0 || toIndex === fromIndex) return prev;
+
+        const next = [...prev];
+        const [moved] = next.splice(fromIndex, 1);
+        next.splice(toIndex, 0, moved);
+        return next;
+      });
+    },
+    [getTargetIndex],
+  );
+
+  // ── Layout registration (called from each tile's onLayout) ────────────────
+
+  const registerLayout = useCallback((index: number, rect: TileRect) => {
+    tileLayouts.current.set(index, { ...rect, pageX: rect.x, pageY: rect.y });
+  }, []);
+
+  // Measure the grid container's page position when it mounts / changes
+  const measureGrid = useCallback(() => {
+    gridRef.current?.measure((_fx, _fy, _w, _h, px, py) => {
+      gridPageOffset.current = { x: px ?? 0, y: py ?? 0 };
+    });
+  }, []);
+
   const canSave = name.trim().length > 0 && orderedCards.length > 0;
   const letterCount = orderedCards.filter((c) => c.type === 'letter').length;
 
-  const renderOrderedCard = useCallback(
-    ({ item, drag, isActive }: RenderItemParams<OrderedCard>) => {
-      const label =
-        item.type === 'letter'
-          ? item.card.group === 'vowelSign'
-            ? `◌${item.card.letter}`
-            : item.card.letter
-          : item.word;
-
-      const isEditing = item.type === 'word' && editingId === item.id;
-
-      return (
-        <ScaleDecorator activeScale={1.06}>
-          <Pressable
-            onLongPress={drag}
-            delayLongPress={200}
-            disabled={isActive}
-            style={[
-              creatorStyles.cardTile,
-              { width: tileSize, height: tileSize },
-              isActive && creatorStyles.cardTileActive,
-            ]}
-          >
-            {isEditing ? (
-              <TextInput
-                style={creatorStyles.tileEditInput}
-                value={editingText}
-                onChangeText={setEditingText}
-                onSubmitEditing={commitEdit}
-                onBlur={commitEdit}
-                autoFocus
-                maxLength={20}
-                textAlign="center"
-                returnKeyType="done"
-              />
-            ) : (
-              <View style={creatorStyles.tileLabelArea}>
-                <Text
-                  style={creatorStyles.cardTileText}
-                  numberOfLines={1}
-                  adjustsFontSizeToFit
-                  minimumFontScale={0.5}
-                >
-                  {label}
-                </Text>
-              </View>
-            )}
-            {!isEditing && item.type === 'word' && (
-              <Pressable
-                onPress={() => {
-                  setEditingId(item.id);
-                  setEditingText(item.word);
-                }}
-                style={creatorStyles.tileEditBtn}
-                hitSlop={4}
-              >
-                <Text style={creatorStyles.tileEditBtnText}>✎</Text>
-              </Pressable>
-            )}
-            {!isEditing && (
-              <View style={creatorStyles.tileDragHandle}>
-                {[0, 1, 2].map((i) => (
-                  <View key={i} style={creatorStyles.tileDragDot} />
-                ))}
-              </View>
-            )}
-            <Pressable
-              onPress={() => removeCard(item)}
-              style={creatorStyles.tileRemoveBtn}
-              hitSlop={6}
-            >
-              <Text style={creatorStyles.tileRemoveBtnText}>✕</Text>
-            </Pressable>
-          </Pressable>
-        </ScaleDecorator>
-      );
-    },
-    [editingId, editingText, removeCard, commitEdit],
-  );
+  // Re-measure grid when card count changes (tiles shift)
+  useEffect(() => {
+    const id = setTimeout(measureGrid, 50);
+    return () => clearTimeout(id);
+  }, [orderedCards.length, measureGrid]);
 
   const CreatorHeader = (
     <>
@@ -403,22 +587,50 @@ export function CustomPresetCreator({ visible, onClose, onSave, preset, onPracti
         </Pressable>
       </View>
 
-      {/* @ts-ignore — numColumns is a valid FlatList prop preserved by DraggableFlatListProps */}
-      <DraggableFlatList
-        data={orderedCards}
-        keyExtractor={(item) => (item.type === 'letter' ? item.card.id : item.id)}
-        onDragEnd={({ data }) => setOrderedCards(data)}
-        renderItem={renderOrderedCard}
-        ListHeaderComponent={CreatorHeader}
-        contentContainerStyle={creatorStyles.scrollContent}
+      <ScrollView
         style={creatorStyles.list}
-        numColumns={CARD_COLUMNS}
-        columnWrapperStyle={creatorStyles.columnWrapper}
+        contentContainerStyle={creatorStyles.scrollContent}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
-        activationDistance={1}
-        dragItemOverflow
-      />
+        onScroll={(e) => {
+          scrollOffsetY.current = e.nativeEvent.contentOffset.y;
+        }}
+        scrollEventThrottle={16}
+      >
+        {CreatorHeader}
+
+        {orderedCards.length > 0 && (
+          <View
+            ref={gridRef}
+            style={creatorStyles.tileGrid}
+            onLayout={measureGrid}
+          >
+            {orderedCards.map((item, index) => (
+              <DraggableTile
+                key={item.type === 'letter' ? item.card.id : item.id}
+                item={item}
+                index={index}
+                tileSize={tileSize}
+                editingId={editingId}
+                editingText={editingText}
+                onRemove={removeCard}
+                onEditStart={(id, word) => {
+                  setEditingId(id);
+                  setEditingText(word);
+                }}
+                onEditChange={setEditingText}
+                onEditCommit={commitEdit}
+                onRegisterLayout={registerLayout}
+                onDragStart={handleDragStart}
+                onDragMove={handleDragMove}
+                onDragEnd={handleDragEnd}
+                isDragging={draggingIndex === index}
+              />
+            ))}
+          </View>
+        )}
+      </ScrollView>
+
       {onPractice ? (
         <View style={creatorStyles.footer}>
           <Pressable
@@ -676,11 +888,14 @@ const creatorStyles = StyleSheet.create({
     gap: 8,
   },
 
-  // Square tile grid
-  columnWrapper: {
-    gap: 8,
-    justifyContent: 'flex-start',
+  // 3-column flex-wrap grid replacing DraggableFlatList
+  tileGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: TILE_GAP,
   },
+
+  // Square tile
   cardTile: {
     borderRadius: 8,
     borderWidth: 1,
@@ -688,7 +903,6 @@ const creatorStyles = StyleSheet.create({
     backgroundColor: '#fff',
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 8,
     overflow: 'hidden',
   },
   cardTileActive: {
@@ -763,7 +977,6 @@ const creatorStyles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center',
     gap: 3,
-    pointerEvents: 'none',
   },
   tileDragDot: {
     width: 3,
