@@ -174,7 +174,9 @@ export function CustomPresetCreator({ visible, onClose, onSave, preset, onPracti
       return (
         <ScaleDecorator activeScale={1.06}>
           <Pressable
-            onPressIn={drag}
+            onLongPress={drag}
+            delayLongPress={200}
+            disabled={isActive}
             style={[
               creatorStyles.cardTile,
               { width: tileSize, height: tileSize },
@@ -414,7 +416,7 @@ export function CustomPresetCreator({ visible, onClose, onSave, preset, onPracti
         columnWrapperStyle={creatorStyles.columnWrapper}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
-        activationDistance={8}
+        activationDistance={1}
         dragItemOverflow
       />
       {onPractice ? (
