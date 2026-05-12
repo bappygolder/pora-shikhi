@@ -44,6 +44,11 @@ import {
   SESSION_CAP_STORAGE_PREFIX,
   TOTAL_CORRECT_TO_MASTER,
   SESSION_MASTERY_LEVEL,
+  MILESTONE_THRESHOLDS,
+  MILESTONE_CONFIG,
+  MILESTONE_STORAGE_PREFIX,
+  milestoneKey,
+  type MilestoneThreshold,
   type ProgressByCard,
   type ProgressState,
   type SessionCapReason,
@@ -115,11 +120,18 @@ type PracticeList = {
   label: string;
 };
 
+type MilestoneMarker = {
+  threshold: number;
+  emoji: string;
+  onPress: () => void;
+};
+
 type ProgressBarProps = {
   label: string;
   completed: number;
   total: number;
   percent: number;
+  milestoneMarkers?: MilestoneMarker[];
 };
 
 type LetterProgressMarkProps = {
@@ -259,7 +271,7 @@ const levelDotsStyles = StyleSheet.create({
   },
 });
 
-function ProgressBar({ label, completed, total, percent }: ProgressBarProps) {
+function ProgressBar({ label, completed, total, percent, milestoneMarkers }: ProgressBarProps) {
   const { styles } = useTheme();
   const clampedPercent = Math.max(0, Math.min(100, percent));
   const clampedCompleted = Math.max(0, Math.min(total, completed));
@@ -341,6 +353,15 @@ function ProgressBar({ label, completed, total, percent }: ProgressBarProps) {
             pointerEvents="none"
             style={[styles.progressBreakpoint, { left }]}
           />
+        ))}
+        {(milestoneMarkers ?? []).map((m) => (
+          <Pressable
+            key={m.threshold}
+            onPress={m.onPress}
+            style={[styles.milestoneMarker, { left: `${m.threshold}%` as `${number}%` }]}
+          >
+            <Text style={styles.milestoneMarkerEmoji}>{m.emoji}</Text>
+          </Pressable>
         ))}
       </View>
       <Text adjustsFontSizeToFit numberOfLines={1} style={styles.progressValue}>
@@ -582,6 +603,93 @@ const victoryStyles = StyleSheet.create({
 });
 
 // ---------------------------------------------------------------------------
+// Milestone celebration overlay
+
+const MILESTONE_PARTICLE_COUNT = 22;
+
+function MilestoneCelebration({
+  threshold,
+  onDismiss,
+}: {
+  threshold: MilestoneThreshold;
+  onDismiss: () => void;
+}) {
+  const { styles } = useTheme();
+  const config = MILESTONE_CONFIG[threshold];
+
+  const particles = useRef(
+    Array.from({ length: MILESTONE_PARTICLE_COUNT }, () => ({
+      x: Math.random() * 360,
+      y: new Animated.Value(-20),
+      opacity: new Animated.Value(1),
+      color: CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)],
+      size: 8 + Math.random() * 8,
+      duration: 900 + Math.random() * 700,
+    })),
+  ).current;
+
+  useEffect(() => {
+    Animated.parallel(
+      particles.map((p) =>
+        Animated.parallel([
+          Animated.timing(p.y, {
+            toValue: 620,
+            duration: p.duration,
+            easing: Easing.in(Easing.quad),
+            useNativeDriver: true,
+          }),
+          Animated.sequence([
+            Animated.delay(p.duration * 0.55),
+            Animated.timing(p.opacity, {
+              toValue: 0,
+              duration: p.duration * 0.45,
+              useNativeDriver: true,
+            }),
+          ]),
+        ]),
+      ),
+    ).start();
+  // Particles are stable refs — no deps needed
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  return (
+    <View style={styles.milestoneBackdrop}>
+      {particles.map((p, i) => (
+        <Animated.View
+          key={i}
+          style={[
+            styles.confettiParticle,
+            {
+              backgroundColor: p.color,
+              width: p.size,
+              height: p.size,
+              left: p.x,
+              transform: [{ translateY: p.y }],
+              opacity: p.opacity,
+            },
+          ]}
+        />
+      ))}
+      <View style={styles.milestoneCard}>
+        <Text style={styles.milestoneEmoji}>{config.emoji}</Text>
+        <Text style={styles.milestoneHeading}>{config.heading}</Text>
+        <Text style={styles.milestoneSubtitle}>{config.subtitle}</Text>
+        <Pressable
+          onPress={onDismiss}
+          style={({ pressed }) => [
+            styles.milestoneContinueButton,
+            pressed && styles.buttonPressed,
+          ]}
+        >
+          <Text style={styles.milestoneContinueText}>চালিয়ে যান →</Text>
+        </Pressable>
+      </View>
+    </View>
+  );
+}
+
+// ---------------------------------------------------------------------------
 
 function App() {
   const { isDark, preference, setPreference, styles } = useTheme();
@@ -590,6 +698,11 @@ function App() {
     makeInitialSessionStats(),
   );
   const [sessionDone, setSessionDone] = useState<SessionDoneState | null>(null);
+  const [milestonesHit, setMilestonesHit] = useState<Record<string, number[]>>({});
+  const [activeMilestone, setActiveMilestone] = useState<{
+    presetId: string;
+    threshold: MilestoneThreshold;
+  } | null>(null);
   const [selectedPresetId, setSelectedPresetId] = useState(DEFAULT_PRESET.id);
   const [currentCardId, setCurrentCardId] = useState(DEFAULT_PRESET.cards[0].id);
   const [session, setSession] = useState<SessionState>(() =>
@@ -819,6 +932,28 @@ function App() {
       .catch(() => {});
     return () => { cancelled = true; };
   }, [selectedPreset.id]);
+
+  useEffect(() => {
+    const allPresets = [...PRACTICE_PRESETS, ...customPresets];
+    AsyncStorage.multiGet(allPresets.map((p) => milestoneKey(p.id)))
+      .then((pairs) => {
+        const map: Record<string, number[]> = {};
+        for (const [key, val] of pairs) {
+          if (val) {
+            const presetId = key.replace(MILESTONE_STORAGE_PREFIX, '');
+            try {
+              map[presetId] = JSON.parse(val) as number[];
+            } catch {
+              // ignore corrupt entries
+            }
+          }
+        }
+        setMilestonesHit(map);
+      })
+      .catch(() => {});
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const unlockedCards = useMemo(
     () => getUnlockedCards(selectedPresetCards, progress),
     [progress, selectedPresetCards],
@@ -1073,8 +1208,22 @@ function App() {
     setCurrentCardId(nextCardId);
     const gradedCardId = currentCard.id;
     const presetId = selectedPreset.id;
+
+    // Compute whether the session cap will trigger (mirrored from inside setSessionStats)
+    // so milestone detection can skip if the session is ending.
+    const nextCardAttempts = {
+      ...sessionStats.cardAttempts,
+      [gradedCardId]: (sessionStats.cardAttempts[gradedCardId] ?? 0) + 1,
+    };
+    const capWillTrigger = checkSessionCap({
+      attempts: sessionStats.attempts + 1,
+      startedAtMs: sessionStats.startedAtMs,
+      cardAttempts: nextCardAttempts,
+      nowMs: Date.now(),
+    });
+
     setSessionStats((c) => {
-      const nextCardAttempts = {
+      const nextCardAttemptsInner = {
         ...c.cardAttempts,
         [gradedCardId]: (c.cardAttempts[gradedCardId] ?? 0) + 1,
       };
@@ -1083,7 +1232,7 @@ function App() {
         correct: c.correct + (wasCorrect ? 1 : 0),
         wrong: c.wrong + (wasCorrect ? 0 : 1),
         startedAtMs: c.startedAtMs,
-        cardAttempts: nextCardAttempts,
+        cardAttempts: nextCardAttemptsInner,
       };
       const reason = checkSessionCap({
         attempts: next.attempts,
@@ -1101,6 +1250,21 @@ function App() {
       }
       return next;
     });
+
+    // Milestone detection — only when session is not ending
+    if (!capWillTrigger) {
+      const newPercent = computeGlobalProgress(gradedProgress, selectedPresetCards).percent;
+      const alreadyHit = milestonesHit[presetId] ?? [];
+      const newHit = MILESTONE_THRESHOLDS.find(
+        (t) => newPercent >= t && !alreadyHit.includes(t),
+      );
+      if (newHit) {
+        const updated = [...alreadyHit, newHit];
+        setMilestonesHit((prev) => ({ ...prev, [presetId]: updated }));
+        AsyncStorage.setItem(milestoneKey(presetId), JSON.stringify(updated)).catch(() => {});
+        setActiveMilestone({ presetId, threshold: newHit });
+      }
+    }
   }
 
   function handleReset() {
@@ -1376,6 +1540,12 @@ function App() {
                 label="মোট শেখা"
                 percent={totalMasteryPercent}
                 total={selectedPresetCards.length}
+                milestoneMarkers={(milestonesHit[selectedPreset.id] ?? []).map((t) => ({
+                  threshold: t,
+                  emoji: MILESTONE_CONFIG[t as MilestoneThreshold].emoji,
+                  onPress: () =>
+                    setActiveMilestone({ presetId: selectedPreset.id, threshold: t as MilestoneThreshold }),
+                }))}
               />
             </View>
             <View style={styles.sessionDoneCard}>
@@ -1435,6 +1605,12 @@ function App() {
                 label="মোট শেখা"
                 percent={totalMasteryPercent}
                 total={selectedPresetCards.length}
+                milestoneMarkers={(milestonesHit[selectedPreset.id] ?? []).map((t) => ({
+                  threshold: t,
+                  emoji: MILESTONE_CONFIG[t as MilestoneThreshold].emoji,
+                  onPress: () =>
+                    setActiveMilestone({ presetId: selectedPreset.id, threshold: t as MilestoneThreshold }),
+                }))}
               />
             </View>
 
@@ -2017,6 +2193,12 @@ function App() {
             setIsSetComplete(false);
             setCurrentTab('path');
           }}
+        />
+      ) : null}
+      {activeMilestone && activeMilestone.presetId === selectedPreset.id ? (
+        <MilestoneCelebration
+          threshold={activeMilestone.threshold}
+          onDismiss={() => setActiveMilestone(null)}
         />
       ) : null}
     </SafeAreaView>

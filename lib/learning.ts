@@ -39,6 +39,31 @@ export function checkSessionCap(input: {
   return null;
 }
 
+// Milestone celebrations — shown at 35% and 70% of preset mastery progress
+export const MILESTONE_THRESHOLDS = [35, 70] as const;
+export type MilestoneThreshold = (typeof MILESTONE_THRESHOLDS)[number];
+export const MILESTONE_STORAGE_PREFIX = 'porashikhi:milestones:v1:';
+
+export const MILESTONE_CONFIG: Record<
+  MilestoneThreshold,
+  { emoji: string; heading: string; subtitle: string }
+> = {
+  35: {
+    emoji: '⭐',
+    heading: 'দারুণ শুরু!',
+    subtitle: 'একটু বিশ্রাম নিন। ফিরে এসে বাকিটা শেষ করুন।',
+  },
+  70: {
+    emoji: '🔥',
+    heading: 'অসাধারণ!',
+    subtitle: 'প্রায় শেষ! একটু থামুন, তারপর শেষ টানটা দিন।',
+  },
+};
+
+export function milestoneKey(presetId: string): string {
+  return MILESTONE_STORAGE_PREFIX + presetId;
+}
+
 // ---------------------------------------------------------------------------
 // Build opts
 // ---------------------------------------------------------------------------
