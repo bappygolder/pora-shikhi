@@ -82,6 +82,20 @@ This project uses the shared AI collaboration system. Framework docs live at `~/
 
 ---
 
+## Dev Server
+
+| Setting | Value |
+|---|---|
+| Stack | Expo SDK 54 (Metro web) |
+| Kill command | `pkill -f "expo start" \|\| true` |
+| Start command | `npm run web` |
+| Port | `8081` (Metro web default — corrected from the old webpack `19006`; confirm on your next interactive `npm run web`) |
+| URL | [http://localhost:8081](http://localhost:8081) |
+| Version source | `package.json` + `app.json` (both must match — same as version-bump rule) |
+| Auto-refresh | `on` — the mandatory **report** (version + clickable URL + smoke test after every visible change) applies. **The deterministic Stop-hook auto-restart is intentionally NOT wired for this project** (no `.devserver`): `expo start` is an interactive dev server that does not bind a port headlessly, so the hook would kill your running server and relaunch one that never comes up. Restart Expo manually; the report is what's enforced here. |
+
+---
+
 ## PROJECT SKILLS
 
 These skills apply to every session in this project. Load them when the trigger applies.
@@ -89,6 +103,7 @@ These skills apply to every session in this project. Load them when the trigger 
 | Skill | Trigger | File |
 |---|---|---|
 | `bornomala-version-bump` | Before every commit containing a feature, fix, or visible change | `~/.claude/skills/bornomala-version-bump/SKILL.md` |
+| `dev-server-refresh` | After completing any feature, fix, or visible change | `~/.claude/skills/dev-server-refresh/SKILL.md` |
 
 ---
 
