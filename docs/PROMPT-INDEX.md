@@ -1,0 +1,109 @@
+# Prompt Index
+
+> Last updated: 2026-07-14 GMT+6  
+> **Total: 46** | ✅ Done: 9 | ⏳ Pending: 32 | 🔄 In Progress: 0 | ⏸ Deferred: 0 | 🗄️ Retired: 0 | ⚠️ Stale (>7d, runnable): 25 | 🎯 Runnable scored: 12
+
+---
+
+## 🎯 Runnable — ranked by usefulness
+
+> Scored, runnable prompts only (not Done / Deferred / Future / retired), ranked by **Score** (effective). Score = Total + recurrence boost (capped +5, decays to 0 after ~3wk; `PRIORITY-SYSTEM.md` → "Recurrence boost"). Total = me + client + $ + ease + urgency (me,client /10 · $,ease,urgency /5 · max 35). 🔁 = mention count. Work top-down.
+
+| # | Score | Total | 🔁 | me·cl·$·ea·ur | ID | Title | Area | Status |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **29.0** | 29 | — | 9·8·3·4·5 | FIX-01 | Variety regression guard and starting-set fix | Fixes | ⏳ Pending |
+| 2 | **29.0** | 29 | — | 9·9·3·3·5 | FIX-09 | Single source of truth for the displayed card | Fixes | ⏳ Pending |
+| 3 | **28.0** | 28 | — | 9·8·3·3·5 | FIX-06 | Custom preset lifecycle practice selection and persistence | Fixes | ⏳ Pending |
+| 4 | **28.0** | 28 | — | 9·9·4·2·4 | FIX-02 | Mastery economics rebalance for realistic learners | Fixes | ⏳ Pending |
+| 5 | **26.0** | 26 | — | 8·8·3·3·4 | FIX-03 | Session cap rework soft daily stop | Fixes | ⏳ Pending |
+| 6 | **25.0** | 25 | — | 7·8·3·4·3 | CONTENT-01 | Complete Bangla consonant set | Build | ⏳ Pending |
+| 7 | **24.0** | 24 | — | 7·8·3·3·3 | FIX-04 | Reward loop monotonic progress and reachable milestones | Fixes | ⏳ Pending |
+| 8 | **22.0** | 22 | — | 7·7·2·3·3 | FIX-07 | Drag reorder stabilization long press and scroll offset | Fixes | ⏳ Pending |
+| 9 | **22.0** | 22 | — | 7·7·2·3·3 | FIX-10 | Grade input hardening keyboard overlays and double taps | Fixes | ⏳ Pending |
+| 10 | **21.0** | 21 | — | 6·6·2·4·3 | FIX-05 | Small preset guardrails and tiny deck handling | Fixes | ⏳ Pending |
+| 11 | **19.0** | 19 | — | 7·3·1·5·3 | ADMIN-04 | Prompt and task status reconciliation sweep | Admin | ⏳ Pending |
+| 12 | **17.0** | 17 | — | 5·5·1·4·2 | FIX-08 | Dark mode completion for path components | Fixes | ⏳ Pending |
+
+---
+
+## Admin
+
+| ID | Title | Status | Useful | Updated |
+|---|---|---|---|---|
+| ADMIN-01 | Rename To Porte Shikhi | ❌ Superseded | — | ⚠️ 2026-05-04 |
+| ADMIN-02 | Document Core Logic | ⏳ Pending | — | ⚠️ 2026-05-04 |
+| ADMIN-03 | Rename App To Porashikhi (পড়াশিখি) | ⏳ Pending | — | ⚠️ 2026-05-04 |
+| ADMIN-04 | Prompt and task status reconciliation sweep | ⏳ Pending | 19 | 2026-07-14 |
+| REBRAND-02 | GitHub Repo Rename (Bappy executes manually) | ⏳ Pending (waiting on Bappy) | — | ⚠️ — |
+
+## Build
+
+| ID | Title | Status | Useful | Updated |
+|---|---|---|---|---|
+| CONTENT-01 | Complete Bangla consonant set | ⏳ Pending | 25 | 2026-07-14 |
+| CTX-02 | Teacher Quick Teach Mode | ⏳ Pending | — | ⚠️ 2026-05-04 |
+| CTX-03 | Database Foundation | ⏳ Pending | — | ⚠️ 2026-05-04 |
+| CTX-04 | User Accounts Progress Sync | ⏳ Pending | — | ⚠️ 2026-05-04 |
+| CTX-05 | Algorithm v2 Foundations (schema, migration, applyGrade) | ✅ Done | — | 2026-05-05 |
+| CTX-05R | Foundations Review (independent verification) | ⏳ Pending | — | ⚠️ 2026-05-05 |
+| CTX-05-MASTER | Run the v2 Algorithm Chain | ⏳ Pending | — | ⚠️ 2026-05-05 |
+| CTX-06 | Algorithm v2 Selection (chooseNextCard, active set, struggle mode) | ✅ Done | — | 2026-05-06 |
+| CTX-06R | Selection Review (independent verification) | ⏳ Pending | — | ⚠️ 2026-05-05 |
+| CTX-07 | Sprinkle, Path-complete, Doc Alignment | ✅ Done | — | 2026-05-06 |
+| CTX-07R | Completion Review (independent verification) | ⏳ Pending | — | ⚠️ 2026-05-05 |
+| CTX-08 | UI Quick-Wins Party | ✅ Done | — | — |
+| CTX-09 | Accounts Foundation (Firebase) | ⏳ Pending | — | ⚠️ — |
+| CTX-09 | Launch Prompt (paste into a fresh Opus 4.6 chat) | — | — | ⚠️ — |
+| CTX-10 | Letter Stats Drill-down | ⏳ Pending | — | ⚠️ — |
+| CTX-11 | Path View Switcher + Flat View | ✅ Done | — | — |
+| CTX-12 | Mastery Confetti + Unlock Celebration | ⏳ Pending | — | ⚠️ — |
+| CTX-13 | Sound Hint Button (Auto-Fail) | ⏳ Pending | — | ⚠️ — |
+| CTX-14 | Mastery Stop Points + Remaining-Steps Indicator | ⏳ Pending | — | ⚠️ — |
+| DIAG-01 | Algorithm Variety / "Stuck on 2 Letters" Diagnose & Fix | ✅ Complete | — | — |
+| REBRAND-01 | PoraShikhi Name Sweep (Follow-up) | ⏳ Pending | — | ⚠️ — |
+
+## Deploy
+
+| ID | Title | Status | Useful | Updated |
+|---|---|---|---|---|
+| DEPLOY-01 | Vercel Olab Subdomain | ✅ Done | — | 2026-05-04 |
+
+## Fixes
+
+| ID | Title | Status | Useful | Updated |
+|---|---|---|---|---|
+| FIX-01 | Variety regression guard and starting-set fix | ⏳ Pending | 29 | 2026-07-14 |
+| FIX-02 | Mastery economics rebalance for realistic learners | ⏳ Pending | 28 | 2026-07-14 |
+| FIX-03 | Session cap rework soft daily stop | ⏳ Pending | 26 | 2026-07-14 |
+| FIX-04 | Reward loop monotonic progress and reachable milestones | ⏳ Pending | 24 | 2026-07-14 |
+| FIX-05 | Small preset guardrails and tiny deck handling | ⏳ Pending | 21 | 2026-07-14 |
+| FIX-06 | Custom preset lifecycle practice selection and persistence | ⏳ Pending | 28 | 2026-07-14 |
+| FIX-07 | Drag reorder stabilization long press and scroll offset | ⏳ Pending | 22 | 2026-07-14 |
+| FIX-08 | Dark mode completion for path components | ⏳ Pending | 17 | 2026-07-14 |
+| FIX-09 | Single source of truth for the displayed card | ⏳ Pending | 29 | 2026-07-14 |
+| FIX-10 | Grade input hardening keyboard overlays and double taps | ⏳ Pending | 22 | 2026-07-14 |
+
+## Handover
+
+| ID | Title | Status | Useful | Updated |
+|---|---|---|---|---|
+| Context Handover | Bornomala · 2026-05-11 (Session 2) | — | — | ⚠️ — |
+| Mid-Session Handover | 2026-05-11 | — | — | ⚠️ — |
+
+## Other
+
+| ID | Title | Status | Useful | Updated |
+|---|---|---|---|---|
+| CTX-01 | Bootstrap First Flashcard MVP | ✅ Done | — | 2026-05-04 |
+| CTX-12 Handover | Progress Bar Bug Fixes | ✅ Complete — code committed (bc78cb3), PR created. Do not re-run. | — | — |
+| CTX-16 | Custom Path: Edit, Reorder, and Play | ⏳ Pending | — | ⚠️ 2026-05-11 |
+
+## Ux
+
+| ID | Title | Status | Useful | Updated |
+|---|---|---|---|---|
+| UX-01 | Help Info Overlay | ⏳ Pending | — | ⚠️ 2026-05-04 |
+| UX-02 | Landing Page | ⏳ Pending | — | ⚠️ 2026-05-04 |
+| UX-03 | Process First Teaching Session UX Journal | ⏳ Pending | — | ⚠️ 2026-05-04 |
+| UX-04 | Visual Polish Party | — | — | ⚠️ — |
+

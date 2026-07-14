@@ -14,9 +14,9 @@ You are reading this because you are **Codex CLI** or **GitHub Copilot CLI**. Ot
 - `GEMINI.md` → Gemini CLI
 - `AGENTS.md` → Codex / Copilot CLI (this file)
 
-All three files point at the **same** framework at `~/.claude/shared/`. Pick the one matching your tool; ignore the others. They are kept in sync by the `use-dev-os` skill — do not edit one without updating the others.
+All three files point at the **same** framework at `~/.claude/golder-dev-os/`. Pick the one matching your tool; ignore the others. They are kept in sync by the `use-dev-os` skill — do not edit one without updating the others.
 
-If you're new to this project: read `~/.claude/shared/COMMUNICATION-GUIDE.md` first, then come back to the sections below.
+If you're new to this project: read `~/.claude/golder-dev-os/COMMUNICATION-GUIDE.md` first, then come back to the sections below.
 
 ---
 
@@ -26,13 +26,13 @@ If you're new to this project: read `~/.claude/shared/COMMUNICATION-GUIDE.md` fi
 
 **Owner**: Bappy Golder  
 **Stack**: Expo React Native + TypeScript.
-**`PROJECT_SLUG`**: `bornomala` ← used as the filename prefix for every plan, temp, and project-scoped file (see `~/.claude/shared/NAMING-CONVENTIONS.md`).
+**`PROJECT_SLUG`**: `bornomala` ← used as the filename prefix for every plan, temp, and project-scoped file (see `~/.claude/golder-dev-os/NAMING-CONVENTIONS.md`).
 
 ---
 
 ## MODEL RECOMMENDATIONS
 
-See `~/.claude/shared/MODEL-GUIDE.md` for cross-tool guidance.
+See `~/.claude/golder-dev-os/MODEL-GUIDE.md` for cross-tool guidance.
 
 | Task | Model | Model ID |
 |---|---|---|
@@ -46,9 +46,9 @@ Switch via the CLI's model selector. If the user asks for "Opus", "Sonnet", or "
 
 ## SHARED FRAMEWORK
 
-This project uses the shared AI collaboration system. Framework docs live at `~/.claude/shared/` — read them when relevant, not every session.
+This project uses the shared AI collaboration system. Framework docs live at `~/.claude/golder-dev-os/` — read them when relevant, not every session.
 
-**Project-specific prompts, plans, decisions, inbox items, scratch files, and docs all live inside this project.** The shared framework at `~/.claude/shared/` is read-only from a project's perspective — never create project content there. Project content goes in:
+**Project-specific prompts, plans, decisions, inbox items, scratch files, and docs all live inside this project.** The shared framework at `~/.claude/golder-dev-os/` is read-only from a project's perspective — never create project content there. Project content goes in:
 
 ```
 <project>/
@@ -62,15 +62,15 @@ This project uses the shared AI collaboration system. Framework docs live at `~/
 
 | Doc | When to read |
 |---|---|
-| `~/.claude/shared/COMMUNICATION-GUIDE.md` | Start of any build session |
-| `~/.claude/shared/NAMING-CONVENTIONS.md` | Before naming any new file |
-| `~/.claude/shared/CONTENT-ROUTING.md` | Before creating any file (decides where it goes) |
-| `~/.claude/shared/BOARD-SYSTEM.md` | Before any board or role session |
-| `~/.claude/shared/ROLES-SYSTEM.md` | When adding or invoking a role |
-| `~/.claude/shared/PROMPT-SYSTEM.md` | Before creating or running a prompt |
-| `~/.claude/shared/PRIORITY-SYSTEM.md` | Before ranking or choosing what to work on |
-| `~/.claude/shared/PRIORITY-INDEX.md` | To find the current top-20 items across the OS |
-| `~/.claude/shared/DOC-MAINTENANCE.md` | When a build step completes or a doc looks stale |
+| `~/.claude/golder-dev-os/COMMUNICATION-GUIDE.md` | Start of any build session |
+| `~/.claude/golder-dev-os/NAMING-CONVENTIONS.md` | Before naming any new file |
+| `~/.claude/golder-dev-os/CONTENT-ROUTING.md` | Before creating any file (decides where it goes) |
+| `~/.claude/golder-dev-os/BOARD-SYSTEM.md` | Before any board or role session |
+| `~/.claude/golder-dev-os/ROLES-SYSTEM.md` | When adding or invoking a role |
+| `~/.claude/golder-dev-os/PROMPT-SYSTEM.md` | Before creating or running a prompt |
+| `~/.claude/golder-dev-os/PRIORITY-SYSTEM.md` | Before ranking or choosing what to work on |
+| `~/.claude/golder-dev-os/PRIORITY-INDEX.md` | To find the current top-20 items across the OS |
+| `~/.claude/golder-dev-os/DOC-MAINTENANCE.md` | When a build step completes or a doc looks stale |
 
 ---
 
