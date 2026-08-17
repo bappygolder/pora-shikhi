@@ -398,7 +398,7 @@ test('tickCycle: after CYCLES_TO_GROW all-correct cycles, a new card enters from
 
   let session = initSessionState(path, progress, mulberry32(1));
   assert.equal(session.spaces.length, SPACES_INIT);
-  assert.equal(session.waitingPool.length, 3);
+  assert.equal(session.waitingPool.length, path.length - SPACES_INIT);
 
   for (let i = 0; i < CYCLES_TO_GROW; i++) {
     session = tickCycle(
@@ -410,7 +410,11 @@ test('tickCycle: after CYCLES_TO_GROW all-correct cycles, a new card enters from
   }
 
   assert.equal(session.spaces.length, SPACES_INIT + 1, 'spaces should grow by 1 after Trigger A');
-  assert.equal(session.waitingPool.length, 2, 'one card removed from waitingPool');
+  assert.equal(
+    session.waitingPool.length,
+    path.length - SPACES_INIT - 1,
+    'one card removed from waitingPool',
+  );
 });
 
 test('tickCycle: if wrong occurred in cycle, cycleCount resets to 0 (no growth)', () => {
@@ -538,10 +542,11 @@ test('initSessionState: spaces starts with first SPACES_INIT unmastered cards', 
 test('initSessionState: waitingPool contains remaining unmastered cards', () => {
   const path = makePath(5);
   const session = initSessionState(path, {}, mulberry32(1));
-  assert.equal(session.waitingPool.length, 3);
-  assert.equal(session.waitingPool[0], 'card-3');
-  assert.equal(session.waitingPool[1], 'card-4');
-  assert.equal(session.waitingPool[2], 'card-5');
+  assert.equal(session.waitingPool.length, path.length - SPACES_INIT);
+  assert.deepEqual(
+    session.waitingPool,
+    path.slice(SPACES_INIT).map((c) => c.id),
+  );
 });
 
 test('initSessionState: graduatedPool contains already-mastered cards', () => {
@@ -979,4 +984,81 @@ test('tickCycle: practice mode preserves practiceMode=true across ticks', () => 
   let session = initSessionState(path, progress, mulberry32(1));
   session = tickCycle({ ...session, currentCycleWrongs: 0 }, progress, path, mulberry32(1));
   assert.equal(session.practiceMode, true);
+});
+
+// ---------------------------------------------------------------------------
+// FIX-01 — variety regression guard (permanent)
+// ---------------------------------------------------------------------------
+// Guards against the "fresh learner sees exactly 2 letters, alternating A-B-A-B"
+// bug. DIAG-01 diagnosed and fixed it on 2026-05-10 by widening the starting
+// active set; the 2026-05-11 Memory Spaces rewrite (commit 27c2996) reintroduced
+// a 2-card start and dropped the guard test, so the bug shipped again unnoticed.
+// See docs/AUDIT-2026-07.md §3 and §4A.
+//
+// Do NOT weaken these assertions. If an algorithm change makes them fail, the
+// variety regression is back — fix the algorithm, not the threshold.
+
+const VARIETY_PICKS = 30;
+const VARIETY_MIN_DISTINCT = 3;
+
+// Drives the real session loop exactly the way App.tsx handleGrade does:
+// card = cycleQueue[cycleIndex] → applyGrade → advance → tickCycle at end of queue.
+function simulateSessionPicks(
+  path: LetterCard[],
+  picks: number,
+  isCorrect: () => boolean,
+  rng: () => number,
+): string[] {
+  let progress: ProgressByCard = {};
+  let session = initSessionState(path, progress, rng);
+  const shown: string[] = [];
+
+  for (let i = 0; i < picks; i++) {
+    const cardId = session.cycleQueue[session.cycleIndex];
+    if (cardId === undefined) break;
+    shown.push(cardId);
+
+    const wasCorrect = isCorrect();
+    progress = applyGrade(progress, cardId, wasCorrect, session.currentCycleIndex);
+
+    session = {
+      ...session,
+      cycleIndex: session.cycleIndex + 1,
+      currentCycleWrongs: wasCorrect
+        ? session.currentCycleWrongs
+        : session.currentCycleWrongs + 1,
+      cardsShown: session.cardsShown + 1,
+      previousCardId: cardId,
+    };
+
+    if (session.cycleIndex >= session.cycleQueue.length) {
+      session = tickCycle(session, progress, path, rng);
+    }
+  }
+
+  return shown;
+}
+
+function assertVariety(shown: string[]): void {
+  const distinct = new Set(shown);
+  assert.ok(
+    distinct.size >= VARIETY_MIN_DISTINCT,
+    `expected at least ${VARIETY_MIN_DISTINCT} distinct cards in the first ${VARIETY_PICKS} picks, ` +
+      `got ${distinct.size} [${[...distinct].join(', ')}] — sequence: ${shown.join(' ')}`,
+  );
+}
+
+test('FIX-01 variety guard: fresh session shows >= 3 distinct cards in 30 picks (all correct)', () => {
+  const path = makePath(10);
+  const shown = simulateSessionPicks(path, VARIETY_PICKS, () => true, mulberry32(42));
+  assert.equal(shown.length, VARIETY_PICKS, 'simulation should produce a full run of picks');
+  assertVariety(shown);
+});
+
+test('FIX-01 variety guard: fresh session shows >= 3 distinct cards in 30 picks (~70% accuracy)', () => {
+  const path = makePath(10);
+  const gradeRng = mulberry32(7);
+  const shown = simulateSessionPicks(path, VARIETY_PICKS, () => gradeRng() < 0.7, mulberry32(42));
+  assert.equal(shown.length, VARIETY_PICKS, 'simulation should produce a full run of picks');
+  assertVariety(shown);
 });

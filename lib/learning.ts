@@ -10,11 +10,12 @@ export const PHASE_THRESHOLDS = [5, 10, 5] as const;
 export const PHASE_CUMULATIVE = [0, 5, 15] as const; // prefix sums of PHASE_THRESHOLDS
 export const TOTAL_CORRECT_TO_MASTER = 20;
 export const SESSION_MASTERY_LEVEL = 3;
-export const SPACES_INIT = 2;
+// 3, not 2 — a 2-card start produces strict A-B-A-B alternation for a realistic
+// learner (see docs/AUDIT-2026-07.md §4A). Guarded by the FIX-01 variety tests.
+export const SPACES_INIT = 3;
 export const SPACES_MIN = 2;
 export const SPACES_MAX = 4;
 export const CYCLES_TO_GROW = 3;
-export const NEW_CARD_PRIORITY_CYCLES = 3;
 export const CYCLE_WRONGS_TO_SHRINK = 2;
 
 // Daily session caps — see docs/plans/bornomala-session-daily-cap-anti-loop.md
@@ -398,11 +399,14 @@ export function buildCycleQueue(
     result.push(result.shift()!);
   }
 
-  // Anti-repeat: avoid identical sequence to last cycle
-  const lastTwo = cycleHistory.slice(-2);
+  // Anti-repeat: if this cycle came out identical to the immediately previous
+  // one, reshuffle the regular group (up to 2 retries) so back-to-back cycles
+  // aren't carbon copies. Only the previous cycle is compared — older history is
+  // kept in cycleHistory for other callers, not consulted here.
+  const previousCycle = cycleHistory[cycleHistory.length - 1];
   let attempts = 1;
   while (attempts < 3) {
-    if (lastTwo.length > 0 && arraysEqual(result, lastTwo[lastTwo.length - 1])) {
+    if (previousCycle !== undefined && arraysEqual(result, previousCycle)) {
       const reRegular = weightedNoConsecutiveShuffle(regularSlots, rng);
       result.length = 0;
       pi = 0;

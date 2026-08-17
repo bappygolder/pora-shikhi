@@ -53,7 +53,9 @@ ACTIVE SPACES [A] [B] [C]  (starts at 2, grows to max 4)
 GRADUATED POOL (session-mastered cards)
 ```
 
-**Bounds:** minimum 2 spaces (`SPACES_MIN`), maximum 4 spaces (`SPACES_MAX`). The set starts at 2 (`SPACES_INIT`).
+**Bounds:** minimum 2 spaces (`SPACES_MIN`), maximum 4 spaces (`SPACES_MAX`). The set starts at 3 (`SPACES_INIT`).
+
+> **Why 3 and not 2** — a 2-card start makes a fresh learner see strict A-B-A-B alternation for an entire session, because growth needs 3 *perfect* cycles and level-0 cards fill every slot. DIAG-01 fixed this on 2026-05-10; the 2026-05-11 Memory Spaces rewrite silently reintroduced the 2-card start and dropped the guard test, so it shipped again until FIX-01 (2026-08-18). The permanent guard now lives in `lib/learning.test.ts` (`FIX-01 variety guard`) — see `docs/AUDIT-2026-07.md` §3–4A. `SPACES_MIN` stays 2 so the set can still shrink for a struggling learner.
 
 Cards in the waiting pool are ordered by path position. The first unmastered card in the path always fills the next available space.
 
@@ -68,7 +70,7 @@ A **cycle** is one complete pass through all active spaces — every card shown 
 At the start of each cycle, cards are ordered as follows:
 
 1. **Wrong-flagged cards first** — cards with `wrongFlag = true` (got wrong in the previous cycle) appear at the front
-2. **New cards next** — cards not seen in the last 3 cycles (`NEW_CARD_PRIORITY_CYCLES = 3`) get front placement
+2. **New cards next** — cards not seen in the last 3 cycles get front placement (threshold hard-coded in `buildCycleQueue`; the old `NEW_CARD_PRIORITY_CYCLES` constant was dead and removed in FIX-01)
 3. **Remaining cards shuffled** — Fisher-Yates shuffle on the rest
 4. **Anti-repeat check** — if the new order matches any of the 3 most recent cycle orders, reshuffle (up to 3 attempts), then accept the result as an edge case
 
@@ -124,12 +126,11 @@ Defined in `lib/learning.ts`.
 | `LEVEL_COUNT` | 4 | Total levels (0–3) |
 | `CORRECT_PER_LEVEL` | 5 | Consecutive correct answers to advance one level |
 | `SESSION_MASTERY_LEVEL` | 2 | Level at which a card is considered session-mastered |
-| `SPACES_INIT` | 2 | Starting number of memory spaces |
+| `SPACES_INIT` | 3 | Starting number of memory spaces (2 until FIX-01 — see the Memory Spaces note above) |
 | `SPACES_MIN` | 2 | Minimum spaces (floor) |
 | `SPACES_MAX` | 4 | Maximum spaces (ceiling) |
 | `CYCLES_TO_GROW` | 3 | All-correct cycles needed to trigger growth |
 | `CYCLE_WRONGS_TO_SHRINK` | 2 | Wrongs in one cycle that trigger shrink |
-| `NEW_CARD_PRIORITY_CYCLES` | 3 | First N cycles a new card is given front placement |
 
 ---
 
