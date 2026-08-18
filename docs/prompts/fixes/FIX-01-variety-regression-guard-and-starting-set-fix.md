@@ -1,14 +1,14 @@
 # FIX-01 — Variety regression guard and starting-set fix
 
-**Status**: ⏳ Pending
+**Status**: ✅ Done
 **Author tool**: Claude Code (claude-fable-5)
 **Created**: 2026-07-14
-**Last updated**: 2026-07-14
-**Completed**: —
-**Ran by**: —
+**Last updated**: 2026-08-18
+**Completed**: 2026-08-18
+**Ran by**: Claude Code (claude-opus-5 · Effort Ultra Code) · 2026-08-18
 **Usefulness**: me=9 client=8 dollar=3 ease=4 urgency=5
 **Automation**: T3
-**Mentions**: 0 (last: —)
+**Mentions**: 1 (last: 2026-08-18)
 
 ## What this context window does
 
@@ -125,3 +125,44 @@ Before marking Done — run all checks. Do NOT update status if any item is FAIL
 
 Open a new session and: Run `docs/prompts/fixes/FIX-09-single-source-of-truth-for-the-displayed.md`
 ```
+
+---
+
+## Run log — 2026-08-18 (Claude Code · claude-opus-5)
+
+Shipped as `906c8be` + version bump `a1fa1c3` (v1.15.0 → v1.15.1).
+
+**RED proof (guard failing against the pre-fix code, `SPACES_INIT = 2`)** — the reason
+this section exists: the last guard for this bug was deleted without anyone noticing.
+
+```
+not ok 69 - FIX-01 variety guard: ... (~70% accuracy)
+  error: 'expected at least 3 distinct cards in the first 30 picks, got 2 [card-2, card-1]
+   — sequence: card-2 card-1 card-2 card-1 card-2 card-1 card-2 card-1 card-2 card-1 ...'
+```
+
+Reproduces `docs/AUDIT-2026-07.md` §4A exactly. Note the all-correct case *passed*
+pre-fix (growth reaches a 3rd card around pick 16) — only a realistic learner is
+trapped in A-B-A-B, which is why the ~70% case is the load-bearing half of the guard.
+
+**GREEN after `SPACES_INIT = 3`** — 75/75 tests pass. Measured distinct cards in the
+first 10 picks, 3 seeds × 3 accuracy levels: **3 in every combination** (was 2).
+
+**Verification checklist**
+
+- Guard test FAILED before the fix (proof above): **PASS**
+- Guard test passes after the fix: **PASS**
+- All pre-existing tests still pass: **PASS** — 75/75. Two tests hard-coded the
+  2-card start via `waitingPool` sizes; both re-derived from `SPACES_INIT` so they
+  cannot rot again (well under the ~5-test stop threshold).
+- Type/build check — zero errors: **PASS** — 0 in tracked source. 5 pre-existing
+  errors live in gitignored `temp/sim-audit.ts`; proven pre-existing by stashing the
+  change and re-running `tsc` (identical 5).
+- Smoke test executed (not just written): **PASS** — ran the real app at
+  localhost:8081 (v1.15.1), fresh preset, 12 graded cards:
+  `অ আ ই আ ই অ ই আ অ ই অ ই` → 3 distinct letters, 3rd letter by card 3.
+
+**Environment note (not a code issue)** — `npm test` fails on this machine with the
+default `node` (`/usr/local/bin/node` is **x64 v20.5.0** on an arm64 Mac, so tsx's
+esbuild binary mismatches). Run the suite with an arm64 node:
+`export PATH="$HOME/.nvm/versions/node/v20.20.2/bin:$PATH"`.
