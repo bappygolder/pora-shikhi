@@ -1,6 +1,10 @@
 # CTX-14 — Mastery Stop Points + Remaining-Steps Indicator
 
-**Status**: ⏳ Pending
+> **2026-09-05 scope review:** Progression and session boundaries now belong to FIX-02/FIX-03; goal-reading evidence belongs to CTX-19. Old arbitrary mastery settings are not in this wave. No implementation was executed by this status reconciliation.
+
+
+**Status**: ⏸ Deferred
+**Author tool**: Codex (gpt-6)
 **Created**: 2026-05-10
 **Roadmap link**: `docs/plans/bornomala-roadmap-may2026-improvements.md` → `### CTX-14`
 **Touches**: `App.tsx`, `lib/learning.ts` (helper functions + settings seam)

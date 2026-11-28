@@ -1,125 +1,80 @@
-# FIX-04 — Reward loop monotonic progress and reachable milestones
+# FIX-04 — Honest progress and reliable celebrations
 
 **Status**: ⏳ Pending
-**Author tool**: Claude Code (claude-fable-5)
+**Author tool**: Codex (gpt-6)
 **Created**: 2026-07-14
-**Last updated**: 2026-07-14
+**Last updated**: 2026-09-05
 **Completed**: —
 **Ran by**: —
-**Usefulness**: me=7 client=8 dollar=3 ease=3 urgency=3
-**Automation**: T3
+**Usefulness**: me=8 client=8 dollar=1 ease=4 urgency=3
+**Automation**: T2
+**Touches**: App.tsx, lib/learning.ts, lib/learning.test.ts, lib/theme.tsx, components/path/CustomPath.tsx, components/path/FlatPath.tsx
 **Mentions**: 0 (last: —)
 
 ## What this context window does
 
-Fixes the reward psychology (audit `docs/AUDIT-2026-07.md` §4D). Two problems: (1) the visible progress bar moves BACKWARDS when a learner errs in phase 2/3 (`levelCorrect` resets to 0, dropping up to 9 earned points at a stroke) — demoralizing for exactly the users who err most; (2) the 35%/70% milestone celebrations key off that same percent, so weak learners may never see one. Make *displayed* progress monotonic (internal state may still reset; the display shows best-ever earned), and re-verify milestone reachability against the FIX-02 economics by simulation. Depends on FIX-02.
+Show encouraging practice progress without misrepresenting recall, and fix repeated, missing, or clipped celebrations.
 
 ## Prerequisites
 
-- FIX-02 merged (mastery economics rebalanced — milestone reachability is a function of it).
-- Verify with: `git log --oneline -5`
+- [FIX-05](../fixes/FIX-05-small-preset-guardrails-and-tiny-deck-handling.md) implemented and verified on the current checkout.
+- Read [PRODUCT-LOGIC.md](../../PRODUCT-LOGIC.md) and [PROMPT-GUIDE.md](../../PROMPT-GUIDE.md). The 2026-09-05 owner scope overrides historical audit recommendations.
+- Inspect git status and current source, not just the last five commits. Do not overwrite pre-existing user changes.
 
 ## Working directory
 
-`/Users/bappygolder/Desktop/Desktop - MacBook Pro/Projects/_1. Co-Work Projects/04_bornomala-bangla-alphabet-training`
+/Users/bappygolder/Desktop/Desktop - MacBook Pro/Projects/_1. Co-Work Projects/04_bornomala-bangla-alphabet-training
 
 ## Recommended Model
-- Tier: `default` — see `MODEL-GUIDE.md` for the vendor mapping
+- Tier: default
 - Complexity: Medium
-- Reason: contained change to progress computation/display + milestone check, with a simulation acceptance gate.
+- Reason: Progress meanings are specified; the rest is a bounded hydration and rendering correction.
+- Codex model: gpt-5.6-terra
+- Effort: High
+- Change lane: Prompt-first.
 
----
+## Read and inspect
 
-## Prompt to paste
+- `App.tsx`
+- `lib/learning.ts`
+- `lib/learning.test.ts`
+- `lib/theme.tsx`
+- `components/path/CustomPath.tsx`
+- `components/path/FlatPath.tsx`
+- New helpers/tests may be added alongside their owning module. Record exact new paths in the completion evidence; keep extraction scoped to this outcome.
 
-```
-## Before starting
-
-git pull origin main
-git log --oneline -5
-
-Confirm FIX-02's commit is present. If not, stop.
-
-**Read these files first:**
-- docs/AUDIT-2026-07.md (§4D)
-- lib/learning.ts (computeGlobalProgress, applyGrade, MILESTONE_THRESHOLDS, milestoneKey)
-- App.tsx — milestone wiring (search MILESTONE_STORAGE_PREFIX / milestoneKey; the multiGet effect ~line 936; the crossing check in the grade handler) and every ProgressBar usage
-
----
-
-## Task 1 — lib/learning.ts (monotonic displayed progress)
-
-Add a `bestEarned` (or equivalent) field to LetterProgress that only ratchets upward; `computeGlobalProgress` returns max(current formula, ratchet). Bump schemaVersion with a migration seeding bestEarned from current earned. Internal levelCorrect reset behavior stays — this is display semantics only.
-
----
-
-## Task 2 — App.tsx (milestone correctness)
-
-- Milestones must fire on UPWARD crossings only, never on load/rehydrate, and never twice for the same threshold+preset (verify the AsyncStorage persistence actually guarantees this — write a note in the code where it does).
-- Fix the custom-preset hydration hole (audit §6): the milestone `multiGet` effect runs once on mount with `customPresets` still `[]` (App.tsx:936–955, deps `[]`), so custom presets' earned milestones never load and the same celebration replays after every restart. Re-run hydration when customPresets loads (or include them in the initial multiGet after the boot parse). Also guard against grading before hydration resolves (audit §5 H2 race).
-- Fix the write path (audit §5 H2): `updated = [...alreadyHit, newHit]` OVERWRITES storage from possibly-stale state — a preset that had [35,70] can become [70]. Merge with the stored value (read-merge-write or a functional pattern) so thresholds are never dropped.
-- Make resets consistent (audit §5 H3): every reset path (full app reset, per-preset reset) must clear that scope's `MILESTONE_STORAGE_PREFIX` keys AND the in-memory `milestonesHit`, so markers don't sit on an empty bar and celebrations re-fire on re-learn. Backfill the inverse case: presets already at 100% mastery should have both milestones marked as hit at hydration (no "দারুণ শুরু!" on a finished set — audit §5 H3).
-- Fix the bar/label mismatch (audit §5 M5): the fill shows granular percent while the label shows mastered-count ("45%" fill next to "০/৬") — make both use the same semantic, or label the granular bar as percent explicitly.
-- Validate stored milestone arrays at read (only 35/70 pass) so corrupt storage can't crash render (audit §5 L4).
-- With monotonic progress, re-crossing is impossible by construction — assert that assumption near the check.
-- Confirm the overlay is dismissible and doesn't steal the next-card tap (report if it does; fix if trivial).
-
----
-
-## Task 2b — make milestone markers actually visible
-
-The ⭐/🔥 markers on the practice progress bar are clipped invisible: they render inside `styles.progressTrack` which has `height: 20, overflow: 'hidden'` while the 22×22 marker sits at `bottom: -10` (App.tsx:357–365, lib/theme.tsx:249–258 + 575–584). Move the markers outside the clipping container (wrap track + marker layer in a relative parent) so the full emoji and its tap target render.
-
----
-
-## Task 3 — tests + simulation
-
-- Tests: bestEarned ratchet (wrong answers never lower the returned percent), migration seeds correctly.
-- Simulation (temp/sim-audit.ts): at 70% accuracy the 35% milestone must be reached within ~3 capped sessions on a 10-card preset — capture the table in the commit body. If it isn't reached, flag it against FIX-02's tuning rather than tuning thresholds here.
-
----
-
-## After all tasks
-
-1. `npx tsc --noEmit` — zero errors
-2. `npm test` — all green
-3. Do NOT touch this prompt's own Status/Completed fields.
-4. git add lib/learning.ts lib/learning.test.ts App.tsx
-   git commit -m "feat(reward): monotonic displayed progress; milestone reachability verified (audit §4D)"
-5. Bump minor version, push, report: smoke test first, then next step
-
----
+## Implementation
+1. Separate session effort (accepted attempts/practice completed) from card readiness/review status. An effort total may be monotonic, but do not ratchet a value labelled mastery or ability so it conceals worsening recall. Remove old prompt instructions requiring a best-ever mastery percentage.
+2. Use FIX-02's current progression semantics. Labels and fills refer to the same quantity. A path with attempted cards but zero graduated cards must look started and remain accessible. Goal reading success comes only from CTX-19 later, not a percentage threshold.
+3. Hydrate built-in and custom milestone state after path definitions load. Validate arrays against supported thresholds. Serialize/merge updates through one state owner so a late hydration or stale write cannot drop previously recorded hits. Trigger only on an actual accepted-grade crossing, never on startup or import.
+4. Every existing reset route clears corresponding milestone memory and storage. Explicitly document shared-card scope: resetting a path cannot secretly clear another path's data; use path-local reset state or clearly scoped confirmation. Reset visible markers coherently. Existing completed paths should not celebrate as newly learned at boot.
+5. Preserve 35/70 thresholds only if labels remain truthful under the new progression model; show a useful short session summary even if no milestone fires. Avoid forcing a celebration after a fixed number of wrong answers or delaying progress artificially.
+6. Move milestone markers outside clipped tracks; one overlay at a time, respecting FIX-03 break priority and FIX-10 grading guards. Respect reduced motion.
 
 ## Verification checklist
 
-- [ ] Displayed progress never decreases across a simulated error-heavy session: [PASS / FAIL]
-- [ ] Milestones fire once, upward-only, never on load: [PASS / FAIL]
-- [ ] Simulation: 35% milestone reachable at 70% accuracy in ~3 sessions: [PASS / FAIL]
-- [ ] Migration preserves existing progress: [PASS / FAIL]
-- [ ] Typecheck + all tests green: [PASS / FAIL]
-- [ ] Smoke test executed: [PASS / FAIL]
-
----
+- [ ] All-wrong session can show effort without increasing claimed readiness/reading success.
+- [ ] Custom-path hydration, rapid threshold crossing, reload, reset, malformed milestone data, and existing-completed-path import do not duplicate or lose milestones.
+- [ ] Paths with seenCount > 0 and no graduated card show started; fills/labels and reset scope agree.
+- [ ] Follow the shared execution checks in PROMPT-GUIDE.md; record actual results and unresolved limits.
+- [ ] Preserve no-login use and existing progress. No source schema reset disguised as a migration.
+- [ ] Execute the smoke test below; do not mark Done from authored test instructions alone.
 
 ## Smoke test
 
-**We just:** made the progress bar only ever move forward, and made the ⭐/🔥 celebrations actually show up for learners who make mistakes.
-**Open:** http://localhost:8081 (`npm run web`)
+**We just:** Show encouraging practice progress without misrepresenting recall, and fix repeated, missing, or clipped celebrations.
+1. Make several mistakes and inspect the session summary; it acknowledges practice without claiming you can read the target.
+2. Cross a milestone, reload, and reset that path; it celebrates once, markers are fully visible, and reset clears the correct scope.
+**Works if:** all described outcomes occur and the verification checklist passes. Use test-clock/fixture controls for long timing cases, and distinguish those from a physical-device observation.
 
-1. **Practice screen** — practice a preset and deliberately get several wrong in a row.
-2. Watch the progress bar: it must hold its ground (never visibly shrink).
-3. Keep going until 35% — the ⭐ celebration should appear exactly once.
+## Completion
 
-**It works if:** wrong answers never shrink the bar, and the 35% celebration fires once and only once.  ·  ~4 min.
+Use the canonical prompt lifecycle: Pending → In Progress → verified Done; stamp Completed/Ran by only when earned and refresh PROMPT-INDEX. Follow PROMPT-GUIDE.md for scoped commits, version/build reporting, and browser evidence. Authoring this file does not execute it. Record implementation evidence in `docs/audits/bornomala-fix-04-verification.md`.
 
----
+## Scope boundaries
 
-## What NOT to do
-
-- Do NOT change mastery thresholds (FIX-02) or caps (FIX-03).
-- Do NOT remove the internal streak-reset — only the *displayed* value ratchets.
+No required login, backend, writing curriculum, full-alphabet gate, unrelated visual redesign, or broad dependency upgrade. Preserve valid tiny paths. If a newly found broken issue is within this prompt's owned flow, fix and test it; otherwise capture a scored prerequisite/follow-up with evidence and do not claim the dependent flow is complete.
 
 ## Next step
 
-Open a new session and: Run `docs/prompts/fixes/FIX-10-grade-input-hardening-keyboard-overlays-and-double.md`
-```
+Open a new session and: Run `docs/prompts/build/CTX-17-decompose-targeted-bangla-text-safely.md`

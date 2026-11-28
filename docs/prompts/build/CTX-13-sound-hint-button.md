@@ -1,6 +1,10 @@
 # CTX-13 — Sound Hint Button (Auto-Fail)
 
-**Status**: ⏳ Pending
+> **2026-09-05 scope review:** Optional audio is deferred. This old auto-fail and unspecified-language fallback design is rejected; a future audio prompt must be reauthored. No implementation was executed by this status reconciliation.
+
+
+**Status**: ⏸ Deferred
+**Author tool**: Codex (gpt-6)
 **Created**: 2026-05-11
 **Depends on**: CTX-12 ✅
 **Touches**: `App.tsx` (learn card UI + grading buttons + handleGrade state)

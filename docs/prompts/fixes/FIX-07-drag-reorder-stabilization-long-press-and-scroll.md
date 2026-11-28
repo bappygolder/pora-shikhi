@@ -1,122 +1,76 @@
 # FIX-07 — Drag reorder stabilization long press and scroll offset
 
 **Status**: ⏳ Pending
-**Author tool**: Claude Code (claude-fable-5)
+**Author tool**: Codex (gpt-6)
 **Created**: 2026-07-14
-**Last updated**: 2026-07-14
+**Last updated**: 2026-09-05
 **Completed**: —
 **Ran by**: —
-**Usefulness**: me=7 client=7 dollar=2 ease=3 urgency=3
-**Automation**: T3
+**Usefulness**: me=7 client=7 dollar=1 ease=3 urgency=3
+**Automation**: T2
+**Touches**: components/path/CustomPresetCreator.tsx, docs/plans/bornomala-preset-drag-drop-indicator.md
 **Mentions**: 0 (last: —)
 
 ## What this context window does
 
-Ends the v1.13.x–v1.14.2 drag-fix whack-a-mole by fixing the actual root causes the audit located (`docs/AUDIT-2026-07.md` §6): (1) drop-position math double-counts scroll — `getTargetIndex` adds `scrollOffsetY` to coordinates from a `measure()` that already reflects scroll, and the grid re-measures 50ms after every card-count change, typically while scrolled (CustomPresetCreator.tsx:357–425); (2) activation regressed to a bare `minDistance(4)` pan — v1.14.1 deliberately used 200ms long-press, the v1.14.2 rewrite dropped it, making the tile grid a scroll dead-zone with accidental reorders; (3) cancelled gestures still commit a reorder (`onEnd` ignores the success flag) and `draggingIndex` can stick, leaving a ghost-lifted tile. Also absorbs the two untracked plan docs: `docs/plans/bornomala-preset-drag-drop-indicator.md` (unimplemented — drop indicator, no-translate) and `docs/plans/bornomala-tile-sizing-drag.md` (outcomes shipped; archive it).
+Make path editing scroll and reorder reliably on touch and mouse without accidental movement or stuck drag state.
 
 ## Prerequisites
 
-- FIX-06 merged (same component; avoid conflicting edits).
-- Verify with: `git log --oneline -5`
+- [FIX-13](../fixes/FIX-13-recover-local-progress-and-resume-safely.md) implemented and verified on the current checkout.
+- Read [PRODUCT-LOGIC.md](../../PRODUCT-LOGIC.md) and [PROMPT-GUIDE.md](../../PROMPT-GUIDE.md). The 2026-09-05 owner scope overrides historical audit recommendations.
+- Inspect git status and current source, not just the last five commits. Do not overwrite pre-existing user changes.
 
 ## Working directory
 
-`/Users/bappygolder/Desktop/Desktop - MacBook Pro/Projects/_1. Co-Work Projects/04_bornomala-bangla-alphabet-training`
+/Users/bappygolder/Desktop/Desktop - MacBook Pro/Projects/_1. Co-Work Projects/04_bornomala-bangla-alphabet-training
 
 ## Recommended Model
-- Tier: `default` — see `MODEL-GUIDE.md` for the vendor mapping
-- Complexity: Medium-High
-- Reason: gesture geometry + RNGH v2 web/native differences; root causes are pre-diagnosed but verification is manual on two platforms.
+- Tier: default
+- Complexity: Medium
+- Reason: Known gesture issues are bounded, but scroll geometry and input alternatives require browser evidence.
+- Codex model: gpt-5.6-terra
+- Effort: High
+- Change lane: Prompt-first.
 
----
+## Read and inspect
 
-## Prompt to paste
+- `components/path/CustomPresetCreator.tsx`
+- `docs/plans/bornomala-preset-drag-drop-indicator.md`
+- New helpers/tests may be added alongside their owning module. Record exact new paths in the completion evidence; keep extraction scoped to this outcome.
 
-```
-## Before starting
-
-git pull origin main
-git log --oneline -5
-
-Confirm FIX-06's commit is present. If not, stop.
-
-**Read these files first:**
-- docs/AUDIT-2026-07.md (§6 — drag findings)
-- components/path/CustomPresetCreator.tsx (gesture + geometry: ~104–145 gesture defs, ~343–425 hit-testing/measure, ~595–597 scroll tracking)
-- docs/plans/bornomala-preset-drag-drop-indicator.md (the planned drop-indicator polish — implement its steps as part of this fix)
-
----
-
-## Task 1 — fix the coordinate math
-
-Make grid-space conversion scroll-correct: either re-measure with scroll compensation (record scrollOffsetY at measure time and use the delta), or measure once at scroll 0 and always add current scroll. One convention, documented in a comment, correct after (a) adding cards while scrolled, (b) window resize on web, (c) reordering while scrolled.
-
----
-
-## Task 2 — restore deliberate activation
-
-Reinstate long-press activation (~200ms, per v1.14.1's finding) via Gesture.Pan().activateAfterLongPress(200) or an equivalent LongPress+Pan composition. Tiles must scroll normally on touch-drag; reorder starts only after the hold. Verify on web AND native-style touch emulation.
-
----
-
-## Task 3 — honor cancellation
-
-In onEnd, commit the reorder only on success; onFinalize must always clear draggingIndex and reset shared values so no tile is left lifted (opacity/zIndex) after any cancellation path.
-
----
-
-## Task 4 — drop indicator polish (the untracked plan)
-
-Implement docs/plans/bornomala-preset-drag-drop-indicator.md: live drop-target indication while dragging (its InsertionBar/target-highlight approach), remove the translate-follow if the plan says so, LayoutAnimation on drop. Keep it lightweight; the plan is the spec.
-
----
-
-## Task 5 — archive the stale plan docs
-
-bornomala-tile-sizing-drag.md: outcomes shipped, architecture described is gone — move to docs/plans/archive/ (create if needed) with a one-line header note. Commit the drag-drop-indicator plan as implemented-by-this-fix with a status line at top.
-
----
-
-## After all tasks
-
-1. `npx tsc --noEmit` — zero errors
-2. `npm test` — all green
-3. Manual matrix (record results in the commit body): web drag while scrolled / native-emulated touch scroll over tiles / cancelled drag → no reorder, no stuck tile.
-4. Do NOT touch this prompt's own Status/Completed fields.
-5. git add components/path/CustomPresetCreator.tsx docs/plans/
-   git commit -m "fix(ui): drag reorder — scroll-correct hit-testing, long-press activation, cancel-safe (audit §6)"
-6. Bump patch version, push, report: smoke test first, then next step
-
----
+## Implementation
+1. Read the actual gesture and measurement code after CTX-18. Use one documented coordinate convention: either viewport-to-grid with scroll delta since measurement, or stable content coordinates. Do not add full scrollOffset twice after a remeasure.
+2. Recompute bounds after viewport resize, content changes, or relevant scroll changes. Dragging after adding/removing generated candidates while scrolled must land at the indicated position.
+3. Restore deliberate hold-to-drag activation (approximately 200 ms); a normal swipe over the grid scrolls. Cancellation/end outside the active editor must not commit a reorder. Always clean draggingIndex, opacity, and lifted state on finalization.
+4. Use a lightweight visible insertion/target indicator. Do not blindly apply an old plan's translate animation if its component architecture no longer exists.
+5. Provide accessible Move earlier/Move later controls or equivalent keyboard actions for selected items, so reordering is possible without a precision drag. Preserve stable card IDs and target metadata when order changes.
+6. Bound this to correctness and usability; no new drag library unless the installed one demonstrably cannot meet the contract. Record platform-specific limitations rather than presenting emulation as a physical-device result.
 
 ## Verification checklist
 
-- [ ] Drag lands where the pointer is, after adding cards while scrolled: [PASS / FAIL]
-- [ ] Grid scrolls normally; reorder needs a deliberate hold: [PASS / FAIL]
-- [ ] Cancelled drag changes nothing and leaves no lifted tile: [PASS / FAIL]
-- [ ] Drop indicator visible while dragging: [PASS / FAIL]
-- [ ] Typecheck + tests green: [PASS / FAIL]
-
----
+- [ ] Pure coordinate/index helper cases include nonzero scroll, remeasure while scrolled, variable candidate sizes, first/last positions, and cancelled drag.
+- [ ] Keyboard/button reorder changes only order; cards/progress/target references stay stable.
+- [ ] Touch scroll, deliberate drag, resize, and cancellation are exercised in the browser; no stuck lifted tile.
+- [ ] Follow the shared execution checks in PROMPT-GUIDE.md; record actual results and unresolved limits.
+- [ ] Preserve no-login use and existing progress. No source schema reset disguised as a migration.
+- [ ] Execute the smoke test below; do not mark Done from authored test instructions alone.
 
 ## Smoke test
 
-**We just:** made tile reordering land exactly where you drop it, made the grid scrollable again, and added a visible drop indicator.
-**Open:** http://localhost:8081 (`npm run web`)
+**We just:** Make path editing scroll and reorder reliably on touch and mouse without accidental movement or stuck drag state.
+1. Scroll down in a longer custom path, add an item, hold and drag it; it lands at the visible target.
+2. Swipe normally, cancel a drag, then use Move earlier; scrolling works, cancellation preserves order, and buttons reorder correctly.
+**Works if:** all described outcomes occur and the verification checklist passes. Use test-clock/fixture controls for long timing cases, and distinguish those from a physical-device observation.
 
-1. **Custom path → edit a preset with 10+ cards** — scroll down, add a word, then drag a tile: it must drop exactly at the indicator, not rows away.
-2. Swipe over tiles without holding — the sheet scrolls; hold ~0.2s then drag — reorder starts.
+## Completion
 
-**It works if:** drops are pixel-accurate after scrolling and casual swipes scroll instead of reordering.  ·  ~3 min.
+Use the canonical prompt lifecycle: Pending → In Progress → verified Done; stamp Completed/Ran by only when earned and refresh PROMPT-INDEX. Follow PROMPT-GUIDE.md for scoped commits, version/build reporting, and browser evidence. Authoring this file does not execute it. Record implementation evidence in `docs/audits/bornomala-fix-07-verification.md`.
 
----
+## Scope boundaries
 
-## What NOT to do
-
-- Do NOT switch libraries again (no return to DraggableFlatList) — fix the existing RNGH v2 grid.
-- Do NOT touch preset save/select logic (FIX-06 owns it).
+No required login, backend, writing curriculum, full-alphabet gate, unrelated visual redesign, or broad dependency upgrade. Preserve valid tiny paths. If a newly found broken issue is within this prompt's owned flow, fix and test it; otherwise capture a scored prerequisite/follow-up with evidence and do not claim the dependent flow is complete.
 
 ## Next step
 
 Open a new session and: Run `docs/prompts/fixes/FIX-08-dark-mode-completion-for-path-components.md`
-```

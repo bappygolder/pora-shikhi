@@ -1,5 +1,11 @@
 # CTX-09 — Launch Prompt (paste into a fresh Opus 4.6 chat)
 
+> **2026-09-05 scope review:** Firebase/accounts and its launch wrapper are outside the current no-login programme. No implementation was executed by this status reconciliation.
+
+
+**Status**: ⏸ Deferred
+**Author tool**: Codex (gpt-6)
+
 **Use when**: Firebase project + `.env.local` are ready and you're starting CTX-09 in a clean session.
 **Recommended model**: `claude-opus-4-6`
 

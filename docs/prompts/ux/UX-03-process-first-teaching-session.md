@@ -1,9 +1,12 @@
 # UX-03 — Process First Teaching Session UX Journal
 
-**Status**: ⏳ Pending
-**Author tool**: Claude Code (Opus 4.7)
+> **2026-09-05 scope review:** Preserve the raw pilot journal. Its remaining relevant observations are reconciled by ADMIN-02 and the current targeted reading prompts; do not fan out obsolete scope. No implementation was executed by this status reconciliation.
+
+
+**Status**: ⏸ Deferred
+**Author tool**: Codex (gpt-6)
 **Created**: 2026-05-04
-**Last updated**: 2026-05-04
+**Last updated**: 2026-09-05
 **$ value**: TBD
 **Urgency**: 6
 **Score**: TBD

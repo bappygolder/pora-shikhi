@@ -1,9 +1,12 @@
 # CTX-06R — Selection Review (independent verification)
 
-**Status**: ⏳ Pending
-**Author tool**: Claude Code (Opus 4.7)
+> **2026-09-05 scope review:** Historical v2 algorithm review is superseded by current engine regression tests and CTX-20. No implementation was executed by this status reconciliation.
+
+
+**Status**: ⏸ Deferred
+**Author tool**: Codex (gpt-6)
 **Created**: 2026-05-05
-**Last updated**: 2026-05-05
+**Last updated**: 2026-09-05
 **$ value**: UNSCORED
 **Urgency**: 5
 **Score**: UNSCORED

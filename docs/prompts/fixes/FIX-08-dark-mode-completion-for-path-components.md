@@ -1,93 +1,80 @@
-# FIX-08 — Dark mode completion for path components
+# FIX-08 — Readable path screens on small devices
 
 **Status**: ⏳ Pending
-**Author tool**: Claude Code (claude-fable-5)
+**Author tool**: Codex (gpt-6)
 **Created**: 2026-07-14
-**Last updated**: 2026-07-14
+**Last updated**: 2026-09-05
 **Completed**: —
 **Ran by**: —
-**Usefulness**: me=5 client=5 dollar=1 ease=4 urgency=2
+**Usefulness**: me=7 client=8 dollar=1 ease=4 urgency=3
 **Automation**: T2
+**Touches**: components/path/CustomPresetCreator.tsx, components/path/CustomPath.tsx, components/path/FlatPath.tsx, components/path/PathSwitcher.tsx, components/path/PresetDetailModal.tsx, components/path/PresetPath.tsx, lib/theme.tsx
 **Mentions**: 0 (last: —)
 
 ## What this context window does
 
-Five of the six path components hardcode the light palette (`#f5f0e8`, `#faf7f0`, `#111827`, …) while the app ships a complete dark token set in `lib/theme.tsx` — so dark-mode users get blinding light surfaces on the path tab and both modals (audit `docs/AUDIT-2026-07.md` §6). Convert `CustomPresetCreator.tsx`, `CustomPath.tsx`, `FlatPath.tsx`, `PathSwitcher.tsx`, `PresetDetailModal.tsx` to `useTheme()` tokens, using the already-compliant `PresetPath.tsx` as the pattern.
+Keep existing path and supervisor controls legible and reachable on small screens in both themes, without a redesign.
 
 ## Prerequisites
 
-- FIX-06 and FIX-07 merged (same files; run this after to avoid conflicts).
-- Verify with: `git log --oneline -5`
+- [FIX-07](../fixes/FIX-07-drag-reorder-stabilization-long-press-and-scroll.md) implemented and verified on the current checkout.
+- Read [PRODUCT-LOGIC.md](../../PRODUCT-LOGIC.md) and [PROMPT-GUIDE.md](../../PROMPT-GUIDE.md). The 2026-09-05 owner scope overrides historical audit recommendations.
+- Inspect git status and current source, not just the last five commits. Do not overwrite pre-existing user changes.
 
 ## Working directory
 
-`/Users/bappygolder/Desktop/Desktop - MacBook Pro/Projects/_1. Co-Work Projects/04_bornomala-bangla-alphabet-training`
+/Users/bappygolder/Desktop/Desktop - MacBook Pro/Projects/_1. Co-Work Projects/04_bornomala-bangla-alphabet-training
 
 ## Recommended Model
-- Tier: `fast` — see `MODEL-GUIDE.md` for the vendor mapping
-- Complexity: Low
-- Reason: mechanical token substitution with an existing in-repo pattern to copy.
+- Tier: default
+- Complexity: Medium
+- Reason: This expands the old colour-only scope to concrete small-device control failures.
+- Codex model: gpt-5.6-terra
+- Effort: High
+- Change lane: Prompt-first.
 
----
+## Read and inspect
 
-## Prompt to paste
+- `components/path/CustomPresetCreator.tsx`
+- `components/path/CustomPath.tsx`
+- `components/path/FlatPath.tsx`
+- `components/path/PathSwitcher.tsx`
+- `components/path/PresetDetailModal.tsx`
+- `components/path/PresetPath.tsx`
+- `lib/theme.tsx`
+- New helpers/tests may be added alongside their owning module. Record exact new paths in the completion evidence; keep extraction scoped to this outcome.
 
-```
-## Before starting
-
-git pull origin main
-git log --oneline -5
-
-**Read these files first:**
-- lib/theme.tsx (token names, both palettes; useTheme hook)
-- components/path/PresetPath.tsx (the compliant pattern to copy)
-- The five target components listed above
-
----
-
-## Task — one component at a time
-
-For each of CustomPresetCreator.tsx, CustomPath.tsx, FlatPath.tsx, PathSwitcher.tsx, PresetDetailModal.tsx: replace literal colors with theme tokens via useTheme(), matching PresetPath.tsx's approach. Map by role (surface/background/text/border/accent), not by hex similarity. No layout or behavior changes.
-
----
-
-## After all tasks
-
-1. `npx tsc --noEmit` — zero errors
-2. `npm test` — all green
-3. Do NOT touch this prompt's own Status/Completed fields.
-4. git add components/path/
-   git commit -m "fix(theme): dark-mode tokens across all path components (audit §6)"
-5. Bump patch version, push, report: smoke test first, then next step
-
----
+## Implementation
+1. Convert hardcoded path/modal colours to semantic theme roles using PresetPath and useTheme as the existing pattern. Inspect active, selected, disabled, warning, and focus states; do not equate similar hex values with identical meaning.
+2. Fix short-viewport modal layout: title/content/actions remain reachable with an outer scroll or bounded content area. The on-screen keyboard must not permanently obscure Save/Practice or trap the user in the creator.
+3. Give small edit/delete/move buttons nonoverlapping accessible hit areas (aim for at least 44 CSS px), clear labels, and visible focus. Preserve compact reading cards; expand the button target rather than making all glyph cards huge.
+4. Avoid clipping vowel-mark/context display, long words, milestone markers, or translated labels. Support text scaling and narrow widths without horizontal overflow.
+5. Check 320×568 and 390×844 viewports, light/dark/system theme, and a short landscape viewport. Keep save/practice/break/close controls operable by keyboard and touch. Do not alter the overall design direction or navigation model.
 
 ## Verification checklist
 
-- [ ] Zero literal hex colors remain in the five components (grep proves it): [PASS / FAIL]
-- [ ] Light mode looks unchanged (spot-check): [PASS / FAIL]
-- [ ] Typecheck + tests green: [PASS / FAIL]
-- [ ] Smoke test executed: [PASS / FAIL]
-
----
+- [ ] Browser checks confirm reachable actions, no horizontal overflow, meaningful contrast, and unclipped Bangla/context glyphs in the declared matrix.
+- [ ] Theme switching while creator/detail modal is open updates every surface; focus/labels remain useful.
+- [ ] Typecheck and existing interaction tests pass; add layout-specific regression evidence only where it catches a real failure.
+- [ ] Follow the shared execution checks in PROMPT-GUIDE.md; record actual results and unresolved limits.
+- [ ] Preserve no-login use and existing progress. No source schema reset disguised as a migration.
+- [ ] Execute the smoke test below; do not mark Done from authored test instructions alone.
 
 ## Smoke test
 
-**We just:** made the path tab and its modals respect dark mode.
-**Open:** http://localhost:8081 (`npm run web`)
+**We just:** Keep existing path and supervisor controls legible and reachable on small screens in both themes, without a redesign.
+1. Open creator/detail on a narrow short screen in dark mode; scroll and reach all actions.
+2. Increase text size and focus the text input; dismiss the keyboard and save or practise without losing input.
+**Works if:** all described outcomes occur and the verification checklist passes. Use test-clock/fixture controls for long timing cases, and distinguish those from a physical-device observation.
 
-1. Toggle dark mode in the app, open the path tab, the preset detail modal, and the preset creator.
+## Completion
 
-**It works if:** every path surface is dark — no blinding light panels.  ·  ~2 min.
+Use the canonical prompt lifecycle: Pending → In Progress → verified Done; stamp Completed/Ran by only when earned and refresh PROMPT-INDEX. Follow PROMPT-GUIDE.md for scoped commits, version/build reporting, and browser evidence. Authoring this file does not execute it. Record implementation evidence in `docs/audits/bornomala-fix-08-verification.md`.
 
----
+## Scope boundaries
 
-## What NOT to do
-
-- Do NOT restyle or change any layout — token substitution only.
-- Do NOT touch theme.tsx token values.
+No required login, backend, writing curriculum, full-alphabet gate, unrelated visual redesign, or broad dependency upgrade. Preserve valid tiny paths. If a newly found broken issue is within this prompt's owned flow, fix and test it; otherwise capture a scored prerequisite/follow-up with evidence and do not claim the dependent flow is complete.
 
 ## Next step
 
-Open a new session and: Run `docs/prompts/build/CONTENT-01-complete-bangla-consonant-set.md`
-```
+Open a new session and: Run `docs/prompts/ux/UX-01-help-info-overlay.md`

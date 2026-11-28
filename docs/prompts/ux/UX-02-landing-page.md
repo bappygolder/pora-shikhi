@@ -1,9 +1,12 @@
 # UX-02 — Landing Page
 
-**Status**: ⏳ Pending  
-**Author tool**: Codex CLI (GPT-5)  
+> **2026-09-05 scope review:** A marketing landing page is deferred; fast supervisor entry is UX-01. No implementation was executed by this status reconciliation.
+
+
+**Status**: ⏸ Deferred
+**Author tool**: Codex (gpt-6)
 **Created**: 2026-05-04  
-**Last updated**: 2026-05-04  
+**Last updated**: 2026-09-05
 **$ value**: 4000  
 **Urgency**: 3  
 **Score**: 5.0

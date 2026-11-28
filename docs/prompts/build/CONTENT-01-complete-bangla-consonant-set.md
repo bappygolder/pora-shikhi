@@ -1,9 +1,12 @@
 # CONTENT-01 — Complete Bangla consonant set
 
-**Status**: ⏳ Pending
-**Author tool**: Claude Code (claude-fable-5)
+> **2026-09-05 scope review:** Full-alphabet completeness is not a launch gate. CTX-17 supports needed target glyphs without requiring this optional dataset expansion. No implementation was executed by this status reconciliation.
+
+
+**Status**: ⏸ Deferred
+**Author tool**: Codex (gpt-6)
 **Created**: 2026-07-14
-**Last updated**: 2026-07-14
+**Last updated**: 2026-09-05
 **Completed**: —
 **Ran by**: —
 **Usefulness**: me=7 client=8 dollar=3 ease=4 urgency=3

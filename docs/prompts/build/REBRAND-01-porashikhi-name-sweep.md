@@ -1,6 +1,10 @@
 # REBRAND-01 — PoraShikhi Name Sweep (Follow-up)
 
-**Status**: ⏳ Pending
+> **2026-09-05 scope review:** Naming cleanup is secondary to the targeted reading wave; current documentation alignment is ADMIN-02. No implementation was executed by this status reconciliation.
+
+
+**Status**: ⏸ Deferred
+**Author tool**: Codex (gpt-6)
 **Created**: 2026-05-06
 **Predecessor commit**: `aa11ea2` (chore(rebrand): Bornomala → PoraShikhi, add bundle ID au.com.olab.porashikhi)
 **Decision record**: `docs/decisions/active/2026-05-06-rebrand-bornomala-to-porashikhi.md`

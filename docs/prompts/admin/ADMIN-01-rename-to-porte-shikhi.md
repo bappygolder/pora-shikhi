@@ -1,11 +1,14 @@
 # ADMIN-01 — Rename To Porte Shikhi
 
+> **2026-09-05 scope review:** Old name target is superseded; app configuration already uses PoraShikhi. No implementation was executed by this status reconciliation.
+
+
 > **Status: ❌ Superseded** by [`ADMIN-03-rename-to-porashikhi.md`](./ADMIN-03-rename-to-porashikhi.md). Kept as historical record. The chosen rename target is now `Porashikhi / পড়াশিখি`, not `Porte Shikhi`. Do not execute this prompt.
 
-**Status**: ❌ Superseded  
-**Author tool**: Codex CLI (GPT-5)  
+**Status**: ⏸ Deferred
+**Author tool**: Codex (gpt-6)
 **Created**: 2026-05-04  
-**Last updated**: 2026-05-04  
+**Last updated**: 2026-09-05
 **$ value**: 1000  
 **Urgency**: 5  
 **Score**: 5.5

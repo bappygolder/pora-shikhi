@@ -1,9 +1,12 @@
 # ADMIN-03 — Rename App To Porashikhi (পড়াশিখি)
 
-**Status**: ⏳ Pending
-**Author tool**: Claude Code (Opus 4.7)
+> **2026-09-05 scope review:** App configuration already uses PoraShikhi; remaining documentation truth is ADMIN-02. Do not rerun a legacy rename blindly. No implementation was executed by this status reconciliation.
+
+
+**Status**: ⏸ Deferred
+**Author tool**: Codex (gpt-6)
 **Created**: 2026-05-04
-**Last updated**: 2026-05-04
+**Last updated**: 2026-09-05
 **Supersedes**: `docs/prompts/admin/ADMIN-01-rename-to-porte-shikhi.md`
 **$ value**: 1000
 **Urgency**: 5

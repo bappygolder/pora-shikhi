@@ -1,5 +1,11 @@
 # Context Handover — Bornomala · 2026-05-11 (Session 2)
 
+> **2026-09-05 scope review:** Historical handover/reference; not executable work in the current programme. Follow PROJECT-STATE and the ranked active sequence. No implementation was executed by this status reconciliation.
+
+
+**Status**: ⏸ Deferred
+**Author tool**: Codex (gpt-6)
+
 ## Current State
 
 **App version**: `v1.2.0` — visible in the menu footer. This is what to look for to confirm the app has reloaded.

@@ -1,9 +1,12 @@
 # CTX-04 — User Accounts Progress Sync
 
-**Status**: ⏳ Pending  
-**Author tool**: Codex CLI (GPT-5)  
+> **2026-09-05 scope review:** Accounts/cloud sync are outside the current no-login programme. No implementation was executed by this status reconciliation.
+
+
+**Status**: ⏸ Deferred
+**Author tool**: Codex (gpt-6)
 **Created**: 2026-05-04  
-**Last updated**: 2026-05-04  
+**Last updated**: 2026-09-05
 **$ value**: 7000  
 **Urgency**: 3  
 **Score**: 6.5

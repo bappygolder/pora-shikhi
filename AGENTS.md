@@ -22,11 +22,25 @@ If you're new to this project: read `~/.claude/golder-dev-os/COMMUNICATION-GUIDE
 
 ## WHAT THIS PROJECT IS
 
-**Bornomala** — a mobile-first Bangla adult literacy app for learning letters, sounds, and practical reading fast.
+**Bornomala** — a mobile-first assistive app for quickly learning to read supervisor-selected Bangla text.
 
 **Owner**: Bappy Golder  
 **Stack**: Expo React Native + TypeScript.
 **`PROJECT_SLUG`**: `bornomala` ← used as the filename prefix for every plan, temp, and project-scoped file (see `~/.claude/golder-dev-os/NAMING-CONVENTIONS.md`).
+
+---
+
+## PRODUCT BOUNDARY — READ BEFORE PLANNING OR BUILDING
+
+Read `docs/PRODUCT-LOGIC.md`: the owner's 2026-09-05 scope supersedes older broad-literacy plans.
+
+- Help adults first, and young people too, read the **specific text chosen by a supervisor** quickly.
+- Fully usable **without login**; anonymous local progress is a requirement.
+- No writing curriculum or requirement to finish all letters/numbers. One- and two-card paths are valid.
+- Short supervised sessions recommend breaks; the supervisor can pause, resume, end, or override.
+- Future custom paths decompose supplied Bangla text into reviewable letters, vowel marks, words, and numbers. Success is reading the original target.
+- Owner reports improvement in an older learner's first pilot. Do not invent quantitative results.
+- Use `docs/PROMPT-INDEX.md` for rank and `docs/plans/bornomala-targeted-reading-implementation-sequence.md` for dependency order. Pending means not implemented.
 
 ---
 

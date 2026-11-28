@@ -1,9 +1,12 @@
 # CTX-03 — Database Foundation
 
-**Status**: ⏳ Pending  
-**Author tool**: Codex CLI (GPT-5)  
+> **2026-09-05 scope review:** Remote database work is outside the current no-login programme. The needed local storage boundary is FIX-13. No implementation was executed by this status reconciliation.
+
+
+**Status**: ⏸ Deferred
+**Author tool**: Codex (gpt-6)
 **Created**: 2026-05-04  
-**Last updated**: 2026-05-04  
+**Last updated**: 2026-09-05
 **$ value**: 5000  
 **Urgency**: 3  
 **Score**: 5.5

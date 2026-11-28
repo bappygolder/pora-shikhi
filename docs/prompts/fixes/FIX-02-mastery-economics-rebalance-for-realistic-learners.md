@@ -1,137 +1,83 @@
 # FIX-02 — Mastery economics rebalance for realistic learners
 
 **Status**: ⏳ Pending
-**Author tool**: Claude Code (claude-fable-5)
+**Author tool**: Codex (gpt-6)
 **Created**: 2026-07-14
-**Last updated**: 2026-07-14
+**Last updated**: 2026-09-05
 **Completed**: —
 **Ran by**: —
-**Usefulness**: me=9 client=9 dollar=4 ease=2 urgency=4
+**Usefulness**: me=10 client=9 dollar=2 ease=3 urgency=5
 **Automation**: manual
+**Touches**: lib/learning.ts, lib/learning.test.ts, data/banglaLetters.ts, docs/ALGORITHM.md
 **Mentions**: 0 (last: —)
 
 ## What this context window does
 
-Makes mastery reachable for the app's actual audience. Today a letter needs 5 correct + **10 consecutive** correct + **5 consecutive** correct (`PHASE_THRESHOLDS [5,10,5]`, 20 counted corrects minimum). Audit math (`docs/AUDIT-2026-07.md` §4B): a 70%-accuracy learner needs ~138 attempts *per letter*; at 60%, ~449 — mastery effectively never arrives, milestones never fire, and the reward loop starves. This prompt rebalances the phase thresholds against an explicit target ("a 70% learner masters a letter within ~2 capped sessions"), verified by simulation, without changing the 3-phase architecture. Depends on FIX-01 (variety) being merged first — the caps and cycles interact.
+Make card progression attainable despite ordinary mistakes, while treating graduation as a scheduling signal rather than proof the learner can read the target.
 
 ## Prerequisites
 
-- FIX-01 merged (variety guard in place — it must stay green through this change).
-- Verify with: `git log --oneline -5`
+- [FIX-12](../fixes/FIX-12-prevent-starvation-and-repeated-learning-loops.md) implemented and verified on the current checkout.
+- Read [PRODUCT-LOGIC.md](../../PRODUCT-LOGIC.md) and [PROMPT-GUIDE.md](../../PROMPT-GUIDE.md). The 2026-09-05 owner scope overrides historical audit recommendations.
+- Inspect git status and current source, not just the last five commits. Do not overwrite pre-existing user changes.
 
 ## Working directory
 
-`/Users/bappygolder/Desktop/Desktop - MacBook Pro/Projects/_1. Co-Work Projects/04_bornomala-bangla-alphabet-training`
+/Users/bappygolder/Desktop/Desktop - MacBook Pro/Projects/_1. Co-Work Projects/04_bornomala-bangla-alphabet-training
 
 ## Recommended Model
-- Tier: `high-capability` — see `MODEL-GUIDE.md` for the vendor mapping
+- Tier: high-capability
 - Complexity: High
-- Reason: pedagogy-critical parameter design with simulation verification and a schema/progress-math blast radius (applyGrade, PHASE_CUMULATIVE, computeGlobalProgress, migrations).
-- Effort: Extra High — easy to get subtly wrong; every downstream reward system keys off these numbers.
+- Reason: Learning-state semantics, migration, review scheduling, and truthful progress require a coherent design.
+- Codex model: gpt-5.6-sol
+- Effort: Extra High
+- Change lane: Branch (codex/ prefix); prompt-first within the branch.
 
----
+## Read and inspect
 
-## Prompt to paste
+- `lib/learning.ts`
+- `lib/learning.test.ts`
+- `data/banglaLetters.ts`
+- `docs/ALGORITHM.md`
+- New helpers/tests may be added alongside their owning module. Record exact new paths in the completion evidence; keep extraction scoped to this outcome.
 
-```
-## Before starting
+## Required outcomes
+- Replace the long consecutive-streak contract with this initial engineering default: phase thresholds [3,4,3]; a correct answer adds one toward its phase, phase 1 errors preserve its count, and phase 2/3 errors subtract one with a floor of zero rather than clearing the phase. Completed phases are retained. Ten all-correct accepted answers graduate a new item. These tunable defaults are not scientifically validated learning thresholds.
+- Bound terminal state: a graduated card never increments level beyond the terminal level or accumulates unbounded levelCorrect during practice. A mistake on a graduated item marks it for review without erasing its past practice history. The scheduler includes review-needed items; a new correct review can clear that flag. Use an explicit meaning shared with FIX-04 and CTX-19.
+- A zero-correct learner never graduates. Repeated same-frame input cannot advance because FIX-10 owns input acceptance. Progress from current schemas migrates without discarding counts/history/known cards; map partial phase credit proportionally, clamp counters, and test unsupported/corrupt input separately.
+- Derive phase cumulative values and total from one threshold source. Remove or explicitly deprecate the unused MASTERY_TARGET export; do not leave competing definitions.
+- Keep teacher-requested focused review available. No mandatory day gate, universal alphabet gate, or claim of target literacy from a card percentage.
 
-git pull origin main
-git log --oneline -5
+## Simulation acceptance
+Run deterministic fresh and existing-progress cases at 60/70/85/95% answer accuracy plus all-correct/all-wrong. All-correct requires exactly 10 grades per new card under this default; wrong-answer transitions obey the one-step rule; all-wrong never graduates. For the stochastic rows report medians and upper percentiles across at least 20 seeds, capped with an explicit unresolved count. Report attempts per card independently of session length: FIX-03 has not set the final break policy yet. Do not reuse the old mathematically contradictory "40 attempts in two ten-attempt-capped sessions" claim.
 
-Confirm FIX-01's commit is present. If not, stop.
-
-**Read these files first:**
-- docs/AUDIT-2026-07.md (§4B, §4D — the economics math)
-- lib/learning.ts (PHASE_THRESHOLDS, PHASE_CUMULATIVE, TOTAL_CORRECT_TO_MASTER, applyGrade, computeGlobalProgress, migrateProgress)
-- lib/learning.test.ts (threshold-dependent tests)
-- temp/sim-audit.ts if present (audit simulation harness — reuse it; if absent, recreate from the audit's description)
-- docs/prompts/build/CTX-14-stop-points-and-remaining.md (the masteryTarget settings seam this should leave room for)
-
----
-
-## Task 1 — decide the parameter set (write it down before coding)
-
-Target outcomes (the acceptance bar, not suggestions):
-- A simulated 70%-accuracy learner masters a letter within ~2 capped sessions (~40 attempts on that letter).
-- A simulated 85% learner masters a 10-card preset within ~6 capped sessions.
-- Expected counted-corrects per letter lands in the 10–14 range (today: 20).
-
-Recommended starting point (tune against the simulation, keep the 3-phase shape):
-- PHASE_THRESHOLDS [5,10,5] → [3, 4, 3], with phase 2 and 3 still consecutive-based; OR keep the sizes but replace "consecutive" in phase 2 with "N correct with at most 1 miss tolerance" if that better hits the targets. Pick ONE, document why in docs/ALGORITHM.md.
-
-Note: data/banglaLetters.ts exports MASTERY_TARGET = 10 which nothing in the algorithm reads — either delete it or make it the single source the new thresholds derive from (preferred if CTX-14's settings seam is coming).
-
----
-
-## Task 2 — lib/learning.ts
-
-Implement the chosen thresholds. Keep PHASE_CUMULATIVE, TOTAL_CORRECT_TO_MASTER, computeGlobalProgress, and migrateProgress mutually consistent (PHASE_CUMULATIVE must remain the prefix sums; TOTAL_CORRECT_TO_MASTER the new total). If LetterProgress semantics change (e.g. a miss-tolerance counter), bump schemaVersion 5→6 with a migration that maps existing levels/levelCorrect fairly — never wipe user progress.
-
----
-
-## Task 3 — lib/learning.test.ts
-
-Update threshold-dependent tests to the new constants (assert against the constants, not magic numbers, so the next rebalance doesn't rot them). Add one test per phase transition and one migration test if schemaVersion bumped.
-
----
-
-## Task 4 — simulation proof
-
-Run the simulation harness at 60/70/85/95% accuracy. Capture the before/after table (sessions-to-master, attempts-per-letter) as a comment block at the top of the harness file AND in the commit message body. The 70% row must meet the target outcome above — if it doesn't, retune and rerun before committing.
-
----
-
-## Task 5 — docs/ALGORITHM.md
-
-Update the phase table, the mastery math, and add the "why these numbers" paragraph from Task 1.
-
----
-
-## After all tasks
-
-1. Run `npx tsc --noEmit` — zero errors
-2. Run `npm test` — all green, including FIX-01's variety guard untouched
-3. Do NOT touch this prompt's own `**Status**:` / `**Completed**:` fields.
-4. Stage and commit:
-   git add lib/learning.ts lib/learning.test.ts docs/ALGORITHM.md temp/sim-audit.ts
-   git commit -m "feat(algorithm): rebalance mastery thresholds for realistic learners (audit §4B)"
-5. Bump minor version per the project bump script, push, report: smoke test first, then next step
-
----
+## Migration ownership
+Read the schema actually produced by previous prompts, increment it only if needed, and document old→new mapping in ALGORITHM.md. Preserve existing mastered status as historical graduation, not a fabricated target-reading result.
 
 ## Verification checklist
 
-Before marking Done — run all checks. Do NOT update status if any item is FAIL.
-
-- [ ] Simulation: 70% learner masters a letter in ~2 capped sessions (table captured): [PASS / FAIL]
-- [ ] Simulation: 85% learner masters 10-card preset in ~6 capped sessions: [PASS / FAIL]
-- [ ] All tests green including FIX-01 variety guard: [PASS / FAIL]
-- [ ] Existing user progress migrates without loss (test proves it): [PASS / FAIL]
-- [ ] Type/build check — zero errors: [PASS / FAIL]
-- [ ] Smoke test executed (not just written): [PASS / FAIL]
-
----
+- [ ] Phase transitions, one-step penalties, floor/terminal bounds, review-needed status, and exact all-correct graduation count.
+- [ ] Migration from existing v5 and any earlier supported formats preserves counts, IDs, dates, and graduated cards.
+- [ ] Reported seeded distribution is reproducible; FIX-12 exposure bounds and FIX-01 tests still pass.
+- [ ] Follow the shared execution checks in PROMPT-GUIDE.md; record actual results and unresolved limits.
+- [ ] Preserve no-login use and existing progress. No source schema reset disguised as a migration.
+- [ ] Execute the smoke test below; do not mark Done from authored test instructions alone.
 
 ## Smoke test
 
-**We just:** made letters actually masterable — a learner who gets 7 in 10 right now finishes a letter in a couple of short sessions instead of never.
-**Open:** http://localhost:8081 (`npm run web`)
+**We just:** Make card progression attainable despite ordinary mistakes, while treating graduation as a scheduling signal rather than proof the learner can read the target.
+1. Practise a new small path with occasional mistakes; a mistake removes at most one current-phase step.
+2. Review a graduated card incorrectly; it becomes eligible for review without losing its history or claiming the whole text cannot be read.
+**Works if:** all described outcomes occur and the verification checklist passes. Use test-clock/fixture controls for long timing cases, and distinguish those from a physical-device observation.
 
-1. **Practice screen** — reset one preset, practice normally (deliberately miss ~1 in 4).
-2. Watch a letter graduate (leaves rotation) within roughly two sessions; the preset progress bar moves visibly every session.
+## Completion
 
-**It works if:** a letter you practice with occasional mistakes reaches mastery within ~2 sessions and the progress bar shows clear forward motion.  ·  ~5 min.
+Use the canonical prompt lifecycle: Pending → In Progress → verified Done; stamp Completed/Ran by only when earned and refresh PROMPT-INDEX. Follow PROMPT-GUIDE.md for scoped commits, version/build reporting, and browser evidence. Authoring this file does not execute it. Record implementation evidence in `docs/audits/bornomala-fix-02-verification.md`.
 
----
+## Scope boundaries
 
-## What NOT to do
-
-- Do NOT change the 3-phase architecture, the spaces/cycle system, or session caps (FIX-03).
-- Do NOT wipe or reset stored user progress — migrate it.
-- Do NOT tune milestones/celebrations here (FIX-04 depends on this landing first).
+No required login, backend, writing curriculum, full-alphabet gate, unrelated visual redesign, or broad dependency upgrade. Preserve valid tiny paths. If a newly found broken issue is within this prompt's owned flow, fix and test it; otherwise capture a scored prerequisite/follow-up with evidence and do not claim the dependent flow is complete.
 
 ## Next step
 
-Open a new session and: Run `docs/prompts/fixes/FIX-03-session-cap-rework.md`
-```
+Open a new session and: Run `docs/prompts/fixes/FIX-03-session-cap-rework-soft-daily-stop.md`

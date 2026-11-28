@@ -1,9 +1,12 @@
 # CTX-02 — Teacher Quick Teach Mode
 
-**Status**: ⏳ Pending  
-**Author tool**: Codex CLI (GPT-5)  
+> **2026-09-05 scope review:** Legacy teacher-mode design is superseded by FIX-09, FIX-03, CTX-18, CTX-19, and UX-01. Do not restore the old algorithm. No implementation was executed by this status reconciliation.
+
+
+**Status**: ⏸ Deferred
+**Author tool**: Codex (gpt-6)
 **Created**: 2026-05-04  
-**Last updated**: 2026-05-04  
+**Last updated**: 2026-09-05
 **$ value**: 7000  
 **Urgency**: 5  
 **Score**: 8.5

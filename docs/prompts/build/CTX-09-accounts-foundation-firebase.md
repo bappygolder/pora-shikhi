@@ -1,6 +1,10 @@
 # CTX-09 — Accounts Foundation (Firebase)
 
-**Status**: ⏳ Pending
+> **2026-09-05 scope review:** Firebase/accounts and its launch wrapper are outside the current no-login programme. No implementation was executed by this status reconciliation.
+
+
+**Status**: ⏸ Deferred
+**Author tool**: Codex (gpt-6)
 **Created**: 2026-05-06
 **Supersedes drafts in**: `CTX-03-database-foundation.md`, `CTX-04-user-accounts-progress-sync.md`
 **Roadmap link**: `docs/plans/bornomala-roadmap-may2026-improvements.md` → row 2 + per-prompt scope

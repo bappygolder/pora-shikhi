@@ -1,6 +1,10 @@
 # CTX-10 — Letter Stats Drill-down
 
-**Status**: ⏳ Pending
+> **2026-09-05 scope review:** Stats UI already exists in App.tsx; do not blindly rerun this old build. Remaining journey checks belong to CTX-20. No implementation was executed by this status reconciliation.
+
+
+**Status**: ⏸ Deferred
+**Author tool**: Codex (gpt-6)
 **Created**: 2026-05-10
 **Roadmap link**: `docs/plans/bornomala-roadmap-may2026-improvements.md` → `### CTX-10`
 **Touches**: `App.tsx` (new stats modal), `lib/learning.ts` (schema v2→v3, adds `dayHistory`)

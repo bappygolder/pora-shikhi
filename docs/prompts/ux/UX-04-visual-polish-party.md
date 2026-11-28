@@ -1,5 +1,11 @@
 # UX-04 — Visual Polish Party
 
+> **2026-09-05 scope review:** An unspecified broad visual-polish pass is deferred; known theme/layout failures are FIX-08. No implementation was executed by this status reconciliation.
+
+
+**Status**: ⏸ Deferred
+**Author tool**: Codex (gpt-6)
+
 **Status:** ✅ Done  
 **Risk:** Low-Medium  
 **Touches:** `App.tsx`, `data/banglaLetters.ts`, `app.json`  

@@ -1,6 +1,10 @@
 # CTX-12 — Mastery Confetti + Unlock Celebration
 
-**Status**: ⏳ Pending
+> **2026-09-05 scope review:** Existing celebration behaviour is repaired by FIX-04; do not rerun this obsolete confetti specification. No implementation was executed by this status reconciliation.
+
+
+**Status**: ⏸ Deferred
+**Author tool**: Codex (gpt-6)
 **Created**: 2026-05-10
 **Roadmap link**: `docs/plans/bornomala-roadmap-may2026-improvements.md` → `### CTX-12`
 **Touches**: `App.tsx`, `package.json` (adds `react-native-reanimated` + confetti lib)

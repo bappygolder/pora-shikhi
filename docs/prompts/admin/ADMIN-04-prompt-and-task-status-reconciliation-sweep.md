@@ -1,9 +1,12 @@
 # ADMIN-04 — Prompt and task status reconciliation sweep
 
-**Status**: ⏳ Pending
-**Author tool**: Claude Code (claude-fable-5)
+> **2026-09-05 scope review:** The September authoring session reconciles the backlog; ADMIN-02 owns final implementation-doc reconciliation. This old status-flip list and FIX-01 successor are stale. No implementation was executed by this status reconciliation.
+
+
+**Status**: ⏸ Deferred
+**Author tool**: Codex (gpt-6)
 **Created**: 2026-07-14
-**Last updated**: 2026-07-14
+**Last updated**: 2026-09-05
 **Completed**: —
 **Ran by**: —
 **Usefulness**: me=7 client=3 dollar=1 ease=5 urgency=3

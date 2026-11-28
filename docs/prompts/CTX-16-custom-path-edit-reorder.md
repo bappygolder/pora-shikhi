@@ -1,9 +1,13 @@
 # CTX-16 — Custom Path: Edit, Reorder, and Play
 
-**Status**: Ready  
+> **2026-09-05 scope review:** Existing edit/reorder/play UI is repaired through FIX-06/FIX-07/CTX-18; this old build specification is superseded, not newly verified Done. No implementation was executed by this status reconciliation.
+
+
+**Status**: ⏸ Deferred
+**Author tool**: Codex (gpt-6)
 **Project**: Bornomala  
 **Branch**: `feat/ctx-16-custom-path-edit-reorder`  
-**Last updated**: 2026-05-11
+**Last updated**: 2026-09-05
 
 ---
 
