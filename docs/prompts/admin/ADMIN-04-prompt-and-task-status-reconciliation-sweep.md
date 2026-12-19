@@ -103,5 +103,5 @@ Refresh docs/PROMPT-INDEX.md (Claude: prompt-index skill; any tool: scripts/refr
 
 ## Next step
 
-Open a new session and: Run `docs/prompts/fixes/FIX-01-variety-regression-guard-and-starting-set-fix.md`
+Terminal. Consult the current prompt leaderboard for eligible work. `docs/prompts/fixes/FIX-01-variety-regression-guard-and-starting-set-fix.md` is already complete. Do not rerun it.
 ```

@@ -121,5 +121,4 @@ Same as CTX-05R: no production edits, no fixing, file FIX prompts if needed.
 
 ## Next step
 
-If PASS → `docs/prompts/build/CTX-07-algorithm-completion.md`.
-If FAIL → file FIX prompt; loop back here after.
+Terminal on PASS. The linked implementation `docs/prompts/build/CTX-07-algorithm-completion.md` is already complete. Verify its evidence before closing. If FAIL → file FIX prompt; loop back here after.

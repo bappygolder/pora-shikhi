@@ -149,5 +149,4 @@ Save the report to `docs/handover/CTX-05R-review-YYYY-MM-DD.md`.
 
 ## Next step
 
-If PASS → proceed to `docs/prompts/build/CTX-06-algorithm-selection.md`.
-If FAIL → file `docs/prompts/build/FIX-CTX-05-<topic>.md`, then return here after FIX is applied.
+Terminal on PASS. The linked implementation `docs/prompts/build/CTX-06-algorithm-selection.md` is already complete. Verify its evidence before closing. If FAIL → file `docs/prompts/build/FIX-CTX-05-<topic>.md`, then return here after FIX is applied.

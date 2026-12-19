@@ -158,4 +158,6 @@ When CTX-07R reports PASS:
 
 ## Next step
 
+Terminal. Follow the project guidance below before choosing another prompt.
+
 After PASS: plan the UI follow-up chain (signed per-card bar, path-complete celebration, Path UI redesign). Trigger the spec review cadence after Bappy's next teaching session.

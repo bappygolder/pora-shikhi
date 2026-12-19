@@ -221,5 +221,5 @@ Anything else: rename it.
 
 ## Next step
 
-Either return to the deploy prompt (`docs/prompts/deploy/DEPLOY-01-vercel-olab-subdomain.md`) if it has remaining work, or pick up the next item in `docs/plans/bornomala-teacher-student-useful-sequence.md`.
+Terminal. Deployment work in `docs/prompts/deploy/DEPLOY-01-vercel-olab-subdomain.md` is already complete. Check `docs/plans/bornomala-teacher-student-useful-sequence.md` for the next eligible item.
 ```

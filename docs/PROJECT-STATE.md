@@ -48,12 +48,15 @@ _Last updated: 2026-07-14 09:00 GMT+6 · Full project audit completed; fix wave 
 
 ---
 
+<!-- now:end -->
+
 ## Session Log
 
 _Most recent first. Max 10 entries._
 
 | Date | Summary |
 |------|---------|
+| 2026-12-20 | Reviewed older Dev OS releases through v1.96.0 and bounded session startup reads. |
 | 2026-07-14 | Full audit: algorithm mathematically broken for real learners; 10 prompts + 4 stubs + report shipped |
 | 2026-05-12 | v1.14–v1.15: daily session caps, "Done for today", milestone celebrations, drag rewrite (RNGH pan grid) |
 | 2026-05-11 | v1.11–v1.13: Memory Spaces algorithm rewrite, practice mode, custom path editing, path view switcher |

@@ -56,6 +56,8 @@ Use the live `~/.claude/golder-dev-os/MODEL-GUIDE.md` when available. The table 
 
 ## SHARED FRAMEWORK
 
+The private operator data layer lives at `<DATA-ROOT>`. Resolve it with `~/.claude/golder-dev-os/data/` or run `bash ~/.claude/golder-dev-os/scripts/lib/devos-roots.sh --data-root`. Keep private data out of project files.
+
 This project uses the shared AI collaboration system. Framework docs live at `~/.claude/golder-dev-os/` — read them when relevant, not every session.
 
 **Project-specific prompts, plans, decisions, inbox items, scratch files, and docs all live inside this project.** The shared framework at `~/.claude/golder-dev-os/` is read-only from a project's perspective — never create project content there. Project content goes in:
@@ -79,8 +81,55 @@ This project uses the shared AI collaboration system. Framework docs live at `~/
 | `~/.claude/golder-dev-os/ROLES-SYSTEM.md` | When adding or invoking a role |
 | `~/.claude/golder-dev-os/PROMPT-SYSTEM.md` | Before creating or running a prompt |
 | `~/.claude/golder-dev-os/PRIORITY-SYSTEM.md` | Before ranking or choosing what to work on |
-| `~/.claude/golder-dev-os/PRIORITY-INDEX.md` | To find the current top-20 items across the OS |
+| `<DATA-ROOT>/PRIORITY-INDEX.md` | To find the current top-20 items across the OS |
 | `~/.claude/golder-dev-os/DOC-MAINTENANCE.md` | When a build step completes or a doc looks stale |
+
+---
+
+## Deploy
+
+**Host**:
+**Auto-deploys**:
+**Live URL**:
+**Deploy-gate**: blocked
+
+Hosting is unverified. Leave unattended deployment blocked until the production settings are confirmed.
+
+---
+
+## Quick Wins
+
+- **Quick-wins**: `on` — offer at most one small user benefit at completion, never mid-task. Follow `QUICK-WINS-SYSTEM.md`.
+
+For a business quick win, name who pays and how it affects conversion, retention, price or cost. See `<DATA-ROOT>/brain/profitability.md`.
+
+---
+
+## Session Naming
+
+- **Session-naming**: `on` — start prompt runs with `<ID>: <short title>`. Rename only this session when supported. Otherwise print the title in the run banner. Never invent IDs.
+
+---
+
+## Parallel Work
+
+- **Track-sweep**: `report` — at close use `scripts/track-sweep.sh` from Dev OS in report mode. Preserve other sessions and unmerged work.
+
+---
+
+## Close Verdict
+
+- **Close-verdict**: `on` — at completion give the next eligible step and state whether checks and delivery succeeded. Follow `COMMUNICATION-GUIDE.md` rule 18.
+
+---
+
+## Batch Run
+
+- **Mode**: `normal`
+- **Ship**: `hold`
+- **Smoke walk**: `walk`
+
+Follow `BATCH-RUN-SYSTEM.md` for approved batches. Keep production changes for review.
 
 ---
 

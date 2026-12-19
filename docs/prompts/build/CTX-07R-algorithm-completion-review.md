@@ -131,5 +131,7 @@ Same as other R prompts: no production edits.
 
 ## Next step
 
+Terminal. Follow the project guidance below before choosing another prompt.
+
 If PASS → chain complete. Tell Bappy. The UI follow-up chain can be planned at a later date.
 If FAIL → FIX prompt + loop back here.

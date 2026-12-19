@@ -86,6 +86,6 @@ The card face must remain Bangla-only during practice.
 
 ## Next step
 
-Run `docs/prompts/deploy/DEPLOY-01-vercel-olab-subdomain.md`.
+Terminal. Consult the current prompt leaderboard for eligible work. `docs/prompts/deploy/DEPLOY-01-vercel-olab-subdomain.md` is already complete. Do not rerun it.
 ```
 

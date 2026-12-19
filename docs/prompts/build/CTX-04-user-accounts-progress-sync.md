@@ -98,6 +98,8 @@ Update:
 
 ## Next step
 
+Terminal. Follow the project guidance below before choosing another prompt.
+
 Create the next prompt based on what the first account slice reveals.
 ```
 

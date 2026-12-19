@@ -165,5 +165,7 @@ Append a "First teaching session — UX changes" section to `docs/ROADMAP.md` li
 
 ## Next step
 
+Terminal. Follow the project guidance below before choosing another prompt.
+
 Bappy reviews the new plans/decisions and picks one to execute via a fresh build prompt.
 ```

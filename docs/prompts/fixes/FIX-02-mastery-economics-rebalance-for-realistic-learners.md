@@ -133,5 +133,5 @@ Before marking Done — run all checks. Do NOT update status if any item is FAIL
 
 ## Next step
 
-Open a new session and: Run `docs/prompts/fixes/FIX-03-session-cap-rework.md`
+Open a new session and: Run `docs/prompts/fixes/FIX-03-session-cap-rework-soft-daily-stop.md`
 ```
