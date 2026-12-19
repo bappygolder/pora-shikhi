@@ -16,7 +16,18 @@ You are reading this because you are **Gemini CLI**. Other AI tools on this proj
 
 All three files point at the **same** framework at `~/.claude/golder-dev-os/`. Pick the one matching your tool; ignore the others. They are kept in sync by the `use-dev-os` skill — do not edit one without updating the others.
 
-If you're new to this project: read `~/.claude/golder-dev-os/COMMUNICATION-GUIDE.md` first, then come back to the sections below.
+<!-- Golder Dev OS v1.96.0 · shared instructions -->
+Use `~/.claude/golder-dev-os/BOOT-TRIAGE.md` for the shortest read path. If the framework is absent, use this project's local rules, checks and evidence. Keep private data local. Report which checks or delivery steps you could not verify.
+
+---
+
+## QUICK ORIENTATION
+
+Read only the current section of `docs/PROJECT-STATE.md` through `<!-- now:end -->` (first 8 KiB if unmarked). Verify the branch and working tree before changes. Consult history only when the task needs it.
+
+If state is missing, follow the framework's `skills/project-state/SKILL.md` when available. For other missing skills, use `SKILLS-ROUTING.md`. For saved prompts use `scripts/prompt-run.sh` read-only first, then follow `PROMPT-SYSTEM.md`. Never infer that a hook ran.
+
+Refresh current state and the session log at the work boundary. Include the state update with the work where practical. A state-only commit needs no further state update.
 
 ---
 
@@ -32,13 +43,13 @@ If you're new to this project: read `~/.claude/golder-dev-os/COMMUNICATION-GUIDE
 
 ## MODEL RECOMMENDATIONS
 
-See `~/.claude/golder-dev-os/MODEL-GUIDE.md` for cross-tool guidance.
+Use the live `~/.claude/golder-dev-os/MODEL-GUIDE.md` when available. The table is a fallback for this tool. Apply `TOKEN-BUDGET.md` phase routing first. Use only supported controls and record the actual model.
 
 | Task | Model | Model ID |
 |---|---|---|
-| Architecture decisions, hard bugs | Gemini 2.5 Pro (deep think) | `gemini-2.5-pro` |
-| Feature implementation (default) | Gemini 2.5 Pro | `gemini-2.5-pro` |
-| Small edits, quick lookups | Gemini 2.5 Flash | `gemini-2.5-flash` |
+| Architecture decisions, hard bugs | Gemini 3 Pro (Thinking on) | `gemini-3-pro` |
+| Everyday work (default) | Gemini 3.5 Flash | `gemini-3.5-flash` |
+| Small edits, quick lookups | Gemini 3.5 Flash-Lite | `gemini-3.5-flash-lite` |
 
 Switch with the Gemini CLI's `/model` command. If the user asks for "Opus" or "Sonnet" or "Haiku", they're naming Claude tiers — translate to the equivalent Gemini tier above.
 
@@ -82,7 +93,7 @@ This project uses the shared AI collaboration system. Framework docs live at `~/
 |---|---|---|
 | GM | "open gm" | `~/.claude/skills/bornomala-gm/SKILL.md` |
 
-> Skills are defined in Claude Code format. Gemini CLI does not auto-load Claude skills, but the role behaviour described in each `SKILL.md` is plain markdown — read the file directly when the user invokes a role.
+> Use a matching native skill when available. Otherwise follow the framework routing table and read only the selected skill.
 
 ---
 

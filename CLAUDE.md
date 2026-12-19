@@ -16,7 +16,18 @@ You are reading this because you are **Claude Code**. Other AI tools on this pro
 
 All three files point at the **same** framework at `~/.claude/golder-dev-os/`. Pick the one matching your tool; ignore the others. They are kept in sync by the `use-dev-os` skill — do not edit one without updating the others.
 
-If you're new to this project: read `~/.claude/golder-dev-os/COMMUNICATION-GUIDE.md` first, then come back to the sections below.
+<!-- Golder Dev OS v1.96.0 · shared instructions -->
+Use `~/.claude/golder-dev-os/BOOT-TRIAGE.md` for the shortest read path. If the framework is absent, use this project's local rules, checks and evidence. Keep private data local. Report which checks or delivery steps you could not verify.
+
+---
+
+## QUICK ORIENTATION
+
+Read only the current section of `docs/PROJECT-STATE.md` through `<!-- now:end -->` (first 8 KiB if unmarked). Verify the branch and working tree before changes. Consult history only when the task needs it.
+
+If state is missing, follow the framework's `skills/project-state/SKILL.md` when available. For other missing skills, use `SKILLS-ROUTING.md`. For saved prompts use `scripts/prompt-run.sh` read-only first, then follow `PROMPT-SYSTEM.md`. Never infer that a hook ran.
+
+Refresh current state and the session log at the work boundary. Include the state update with the work where practical. A state-only commit needs no further state update.
 
 ---
 
@@ -32,14 +43,14 @@ If you're new to this project: read `~/.claude/golder-dev-os/COMMUNICATION-GUIDE
 
 ## MODEL RECOMMENDATIONS
 
-See `~/.claude/golder-dev-os/MODEL-GUIDE.md` for the full table.
+Use the live `~/.claude/golder-dev-os/MODEL-GUIDE.md` when available. The table is a fallback for this tool. Apply `TOKEN-BUDGET.md` phase routing first. Use only supported controls and record the actual model.
 
 | Task | Model | Model ID |
 |---|---|---|
-| Architecture / audits / plans | Fable 5 | `claude-fable-5` |
-| Heavy execution, hard bugs | Opus 4.8 | `claude-opus-4-8` |
-| Feature implementation (default) | Sonnet 5 | `claude-sonnet-5` |
-| Small edits, quick lookups | Haiku 4.5 | `claude-haiku-4-5-20251001` |
+| Architecture / audits / plans | Fable 5.2 | `claude-fable-5-2` |
+| Heavy execution, hard bugs | Opus 5.5 | `claude-opus-5-5` |
+| Everyday work (default) | Sonnet 5.5 | `claude-sonnet-5-5` |
+| Small edits, quick lookups | Haiku 5.5 | `claude-haiku-5-5` |
 
 ---
 
